@@ -2205,10 +2205,25 @@ function askReservierung(ean, id) {
   const frei = Math.max(0, pk.length - others);
   const act = S.kunden.filter(k => k.aktiv || (ex && k.name === ex.kunde));
   openModal('<h2>Reservieren</h2><p class="mut">' + esc(a.bezeichnung + ' · ' + fmtKg(g)) + '<br>' + pk.length + ' auf Lager, ' + others + ' für andere reserviert, <b>' + frei + ' frei</b></p>' +
-    '<label>Kunde</label><select id="rsKunde"><option value="">– wählen –</option>' + act.map(k => '<option' + (ex && k.name === ex.kunde ? ' selected' : '') + '>' + esc(k.name) + '</option>').join('') + '</select>' +
+    '<label>Kunde</label><div class="row"><select id="rsKunde"><option value="">– wählen –</option>' + act.map(k => '<option' + (ex && k.name === ex.kunde ? ' selected' : '') + '>' + esc(k.name) + '</option>').join('') + '</select><button type="button" class="btn sec fit" id="rsKdNew"><i class="ti ti-user-plus" aria-hidden="true"></i>Neu</button></div>' +
+    '<div class="row hide" id="rsKdBox" style="margin-top:6px"><input id="rsKdName" placeholder="Name des neuen Kunden" autocomplete="off" maxlength="80"><button type="button" class="btn fit" id="rsKdOk"><i class="ti ti-check" aria-hidden="true"></i>Anlegen</button></div>' +
     '<label>Anzahl</label><input id="rsAnz" type="number" inputmode="numeric" min="1" max="99" value="' + (ex ? ex.anzahl : 1) + '">' +
     '<p id="mErr" class="mut" style="color:var(--err)"></p><div class="row"><button class="btn sec" id="mCancel">Abbrechen</button>' + (ex ? '<button class="btn red" id="mDel">Aufheben</button>' : '') + '<button class="btn" id="mSave">Speichern</button></div>');
   $('#mCancel').onclick = closeModal;
+  $('#rsKdNew').onclick = () => { $('#rsKdBox').classList.toggle('hide'); if (!$('#rsKdBox').classList.contains('hide')) $('#rsKdName').focus(); };
+  const rsKdAnlegen = async () => {
+    const nm = $('#rsKdName').value.trim(); if (!nm) { $('#mErr').textContent = 'Bitte einen Namen eingeben.'; return; }
+    const dup = S.kunden.filter(k => k.name.toLowerCase() === nm.toLowerCase())[0];
+    try {
+      let name = nm;
+      if (dup) name = dup.name; else { const r = await api('kundeSave', { name: nm, oldName: '', notiz: '', aktiv: true, von: kvReal() }); S.kunden = r.kunden; renderKunden(); renderStamm(); }
+      const sel = $('#rsKunde'); if (!Array.from(sel.options).some(o => o.value === name)) sel.add(new Option(name, name));
+      sel.value = name; $('#rsKdName').value = ''; $('#rsKdBox').classList.add('hide'); $('#mErr').textContent = '';
+      toast(dup ? 'Kunde existiert schon – ausgewählt' : 'Kunde angelegt');
+    } catch (er) { $('#mErr').textContent = er.message; }
+  };
+  $('#rsKdOk').onclick = rsKdAnlegen;
+  $('#rsKdName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); rsKdAnlegen(); } };
   if (ex) $('#mDel').onclick = async () => {
     try { await api('reservierungDelete', { id: ex.id }); closeModal(); toast('Reservierung aufgehoben'); loadBestand(); } catch (er) { $('#mErr').textContent = er.message; }
   };
