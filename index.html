@@ -168,6 +168,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 #eWc{flex-wrap:wrap}#eWc button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;white-space:nowrap}#eWc button.wic{min-width:48px;padding:0 8px}#eWc .wi{margin:0;width:24px;height:24px}
 .chp button.wic{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:6px 12px}
 .chp button.wic .wi{width:26px;height:26px;margin:0}
+.chp button>*,.sseg button>*{pointer-events:none}.chp button,.sseg button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chp.w button{padding:0 11px;min-height:36px;min-width:0;font-size:13px}
 .chp.w button.wic{min-width:36px;padding:0 6px}
 .chp.w button.wic .wi{width:22px;height:22px}
@@ -2590,7 +2591,7 @@ function selSegInit(sel, kind) {
   const box = document.createElement('div'); box.className = kind === 'chips' ? 'chp' + (/Wild$/.test(sel.id) ? ' w' : '') : 'seg sseg'; box.setAttribute('role', 'group');
   sel.insertAdjacentElement('afterend', box); sel._seg = box; sel.style.display = 'none';
   Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(sel); }, set(v) { selVal.set.call(sel, v); selSegSync(sel); } });
-  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; selVal.set.call(sel, b.dataset.v); selSegSync(sel); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  box.onclick = e => { const t = e.target, b = (t.closest ? t : t.parentElement).closest('button'); if (!b || !box.contains(b)) return; selVal.set.call(sel, b.dataset.v); selSegSync(sel); sel.dispatchEvent(new Event('change', { bubbles: true })); };
   sel.addEventListener('change', () => selSegSync(sel));
 }
 function kundeRecent() { try { return JSON.parse(ls.get('wl_krec_' + S.user) || '[]'); } catch (e) { return []; } }
