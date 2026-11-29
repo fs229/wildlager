@@ -2585,7 +2585,8 @@ function selSegSync(sel) {
     const cls = (o.value === cur ? 'on' : '') + (ico ? ' wic' : '');
     return '<button type="button" data-v="' + esc(o.value) + '"' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + (ico ? ' aria-label="' + esc(o.textContent) + '" title="' + esc(o.textContent) + '"' : '') + '>' + (ico || esc(SEL_SHORT[o.textContent] || o.textContent)) + '</button>';
   }).join('');
-  if (box.innerHTML !== html) box.innerHTML = html;
+  /* Vergleich mit dem zuletzt geschriebenen Text, nicht mit box.innerHTML: der Browser normalisiert SVG/Attribute, sonst Dauer-Neuzeichnen und Klicks gehen verloren */
+  if (box._html !== html) { box._html = html; box.innerHTML = html; }
 }
 function selSegInit(sel, kind) {
   const box = document.createElement('div'); box.className = kind === 'chips' ? 'chp' + (/Wild$/.test(sel.id) ? ' w' : '') : 'seg sseg'; box.setAttribute('role', 'group');
