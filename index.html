@@ -2590,9 +2590,13 @@ function selSegSync(sel) {
 function selSegInit(sel, kind) {
   const box = document.createElement('div'); box.className = kind === 'chips' ? 'chp' + (/Wild$/.test(sel.id) ? ' w' : '') : 'seg sseg'; box.setAttribute('role', 'group');
   sel.insertAdjacentElement('afterend', box); sel._seg = box; sel.style.display = 'none';
-  Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(sel); }, set(v) { selVal.set.call(sel, v); selSegSync(sel); } });
-  box.onclick = e => { const t = e.target, b = (t.closest ? t : t.parentElement).closest('button'); if (!b || !box.contains(b)) return; selVal.set.call(sel, b.dataset.v); selSegSync(sel); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  /* Klick zuerst anbinden, damit er auch dann funktioniert, wenn der Browser das Überschreiben von select.value ablehnt (Safari) */
+  box.addEventListener('click', e => {
+    const t = e.target, el = t && t.closest ? t : (t && t.parentElement), b = el && el.closest('button'); if (!b || !box.contains(b)) return;
+    try { selVal.set.call(sel, b.dataset.v); selSegSync(sel); sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) { toast('Filter: ' + x.message); }
+  });
   sel.addEventListener('change', () => selSegSync(sel));
+  try { Object.defineProperty(sel, 'value', { configurable: true, get() { return selVal.get.call(sel); }, set(v) { selVal.set.call(sel, v); selSegSync(sel); } }); } catch (x) { }
 }
 function kundeRecent() { try { return JSON.parse(ls.get('wl_krec_' + S.user) || '[]'); } catch (e) { return []; } }
 function kundeSyncBtn() {
