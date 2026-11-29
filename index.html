@@ -7,11 +7,11 @@
 <script>try{var t=localStorage.getItem("wl_theme");if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Waidr</title>
+<title>Waidsicht</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20190%20190%22%20width=%22190%22%20height=%22190%22%3E%3Crect%20width=%22190%22%20height=%22190%22%20rx=%2240%22%20fill=%22%231f3d2b%22/%3E%3Cg%20transform=%22translate(95,95)%22%3E%3Ccircle%20r=%2272%22%20fill=%22none%22%20stroke=%22%23e0a73a%22%20stroke-width=%223%22/%3E%3Cg%20transform=%22translate(0,-6.25)%22%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(-15,-6)%20rotate(7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(15,-6)%20rotate(-7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(-29,40)%20rotate(-12)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(29,40)%20rotate(12)%22%20fill=%22%23f2ead8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Waidr">
+<meta name="apple-mobile-web-app-title" content="Waidsicht">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.52.0/dist/tabler-icons.min.css">
 <style>
 :root{--g:#1f3d2b;--g2:#2f5d41;--bg:#f2f4f0;--card:#fff;--line:#d9ded6;--txt:#1b231d;--mut:#667066;--ok:#1e8a46;--err:#c0392b;--warn:#b7791f;--inp:#fff;--btn2:#e4e9e1;--sumbg:#eef3ec;--okbg:#e9f7ee;--errbg:#fdecea;--acc:#2f5d41;--c-ein:#2a78d6;--c-aus:#eb6834;color-scheme:light}
@@ -174,10 +174,12 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 
 #kMap{height:calc(100dvh - 290px);min-height:340px;background:var(--sumbg);z-index:0}
 #rvSeg button{font-size:13px;white-space:nowrap;padding:8px 1px}
-#kTyp{flex-wrap:nowrap;gap:5px}#kTyp button{white-space:nowrap;font-size:13px;gap:4px!important;padding:0 6px!important}#kTyp button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;min-height:38px}
+#kTyp{flex-wrap:nowrap;gap:5px}#kTyp button{white-space:nowrap;font-size:12px;gap:3px!important;padding:0 4px!important}#kTyp button i{font-size:15px}#kTyp button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;min-height:38px}
 .kmk{width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #2f5d41;display:flex;align-items:center;justify-content:center;color:#2f5d41;font-size:19px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .kmk i{line-height:1}.kmk.oth{border-color:#c0392b;color:#c0392b;background:#fdecea}.kmk.mine{background:#2f5d41;color:#fff}.kLbl{background:rgba(255,255,255,.82);color:#1b231d;border:0;box-shadow:none;font-size:11px;font-weight:600;padding:1px 5px;border-radius:4px}.kLbl:before{display:none}
-.kRl{text-align:center;font-size:12px;font-weight:700;color:#1b231d;background:rgba(255,255,255,.85);border-radius:4px;line-height:16px}
+.kRl{text-align:center;font-size:12px;font-weight:700;color:#1b231d;background:rgba(255,255,255,.85);border-radius:4px;line-height:16px}.kmk.kir{border-color:#b7791f;color:#b7791f;background:#fff8e6}
+#kKirrB{flex:0 0 46px!important}#kKirrB:not(.on){opacity:.55}
+.kPop .kpb.w{flex-wrap:wrap}.kPop .kpb.w .btn{flex:1 1 40%}
 .kWind{background:#fff;color:#1b231d;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px}
 .kWind i{font-size:18px;line-height:1;display:inline-block}
 .kCtl a{display:flex!important;align-items:center;justify-content:center;font-size:19px;color:#1b231d!important;cursor:pointer}
@@ -196,7 +198,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 <symbol id="wi-dachs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.2C6 5.6 7.6 4.6 9.2 5.6M17.5 8.2c.5-2.6-1.1-3.6-2.7-2.6"/><path d="M6.5 9.5Q12 6 17.5 9.5 18 14 12 19.5 6 14 6.5 9.5Z" fill="currentColor" fill-opacity=".14"/><path d="M10.4 7.4 10 19M13.6 7.4 14 19" stroke-width="3.2" opacity=".85"/><circle cx="8.4" cy="11.6" r=".7" fill="currentColor" stroke="none"/><circle cx="15.6" cy="11.6" r=".7" fill="currentColor" stroke="none"/><ellipse cx="12" cy="17.4" rx="1.3" ry=".9" fill="currentColor" stroke="none"/></symbol>
 <symbol id="wi-hochsitz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9 12 4l7.5 5"/><path d="M6.5 9v5.5h11V9"/><path d="M9.5 12h5"/><path d="M7.5 14.5 6 21"/><path d="M16.5 14.5 18 21"/><path d="M6.8 18h10.4"/><path d="M12 14.5V21"/></symbol>
 </defs></svg>
-<header><b class="brand"><img src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20190%20190%22%20width=%22190%22%20height=%22190%22%3E%3Crect%20width=%22190%22%20height=%22190%22%20rx=%2240%22%20fill=%22%231f3d2b%22/%3E%3Cg%20transform=%22translate(95,95)%22%3E%3Ccircle%20r=%2272%22%20fill=%22none%22%20stroke=%22%23e0a73a%22%20stroke-width=%223%22/%3E%3Cg%20transform=%22translate(0,-6.25)%22%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(-15,-6)%20rotate(7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(15,-6)%20rotate(-7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(-29,40)%20rotate(-12)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(29,40)%20rotate(12)%22%20fill=%22%23f2ead8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" width="28" height="28" alt=""> Waidr</b><span><span id="net" class="hide"></span><small id="who"></small> <button class="btn sm sec hide" id="btnSitz" aria-label="Ich sitze jetzt auf" title="Ich sitze jetzt auf"><svg class="wi" style="margin:0" aria-hidden="true"><use href="#wi-hochsitz"/></svg></button> <button class="btn sm sec" id="btnTheme" aria-label="Hell/Dunkel umschalten"></button> <button class="btn sm sec hide" id="logout" aria-label="Abmelden" title="Abmelden"><i class="ti ti-logout" aria-hidden="true"></i></button></span></header>
+<header><b class="brand"><img src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20190%20190%22%20width=%22190%22%20height=%22190%22%3E%3Crect%20width=%22190%22%20height=%22190%22%20rx=%2240%22%20fill=%22%231f3d2b%22/%3E%3Cg%20transform=%22translate(95,95)%22%3E%3Ccircle%20r=%2272%22%20fill=%22none%22%20stroke=%22%23e0a73a%22%20stroke-width=%223%22/%3E%3Cg%20transform=%22translate(0,-6.25)%22%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(-15,-6)%20rotate(7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(15,-6)%20rotate(-7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(-29,40)%20rotate(-12)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(29,40)%20rotate(12)%22%20fill=%22%23f2ead8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" width="28" height="28" alt=""> Waidsicht</b><span><span id="net" class="hide"></span><small id="who"></small> <button class="btn sm sec hide" id="btnSitz" aria-label="Ich sitze jetzt auf" title="Ich sitze jetzt auf"><svg class="wi" style="margin:0" aria-hidden="true"><use href="#wi-hochsitz"/></svg></button> <button class="btn sm sec" id="btnTheme" aria-label="Hell/Dunkel umschalten"></button> <button class="btn sm sec hide" id="logout" aria-label="Abmelden" title="Abmelden"><i class="ti ti-logout" aria-hidden="true"></i></button></span></header>
 <nav id="nav" class="hide">
   <button data-tab="bestand" class="on"><i class="ti ti-snowflake" aria-hidden="true"></i>Bestand</button>
   <button data-tab="scan"><i class="ti ti-scan" aria-hidden="true"></i>Scannen</button>
@@ -208,7 +210,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
   <div class="seg hide" id="grpSeg"></div>
   <!-- Anmeldung -->
   <section id="v-login" class="hide">
-    <div class="hero"><img src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20190%20190%22%20width=%22190%22%20height=%22190%22%3E%3Crect%20width=%22190%22%20height=%22190%22%20rx=%2240%22%20fill=%22%231f3d2b%22/%3E%3Cg%20transform=%22translate(95,95)%22%3E%3Ccircle%20r=%2272%22%20fill=%22none%22%20stroke=%22%23e0a73a%22%20stroke-width=%223%22/%3E%3Cg%20transform=%22translate(0,-6.25)%22%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(-15,-6)%20rotate(7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(15,-6)%20rotate(-7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(-29,40)%20rotate(-12)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(29,40)%20rotate(12)%22%20fill=%22%23f2ead8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" width="88" height="88" alt="Waidr"><h1>Waidr</h1><p>Wild · Lager · Verkauf</p></div>
+    <div class="hero"><img src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20190%20190%22%20width=%22190%22%20height=%22190%22%3E%3Crect%20width=%22190%22%20height=%22190%22%20rx=%2240%22%20fill=%22%231f3d2b%22/%3E%3Cg%20transform=%22translate(95,95)%22%3E%3Ccircle%20r=%2272%22%20fill=%22none%22%20stroke=%22%23e0a73a%22%20stroke-width=%223%22/%3E%3Cg%20transform=%22translate(0,-6.25)%22%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(-15,-6)%20rotate(7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-32%20C13,-16%2015,10%209,27%20Q0,34%20-9,27%20C-15,10%20-13,-16%200,-32%20Z%22%20transform=%22translate(15,-6)%20rotate(-7)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(-29,40)%20rotate(-12)%22%20fill=%22%23f2ead8%22/%3E%3Cpath%20d=%22M0,-9%20C6,-4%207,4%204,9%20Q0,12%20-4,9%20C-7,4%20-6,-4%200,-9%20Z%22%20transform=%22translate(29,40)%20rotate(12)%22%20fill=%22%23f2ead8%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" width="88" height="88" alt="Waidsicht"><h1>Waidsicht</h1><p>Wild · Lager · Verkauf</p></div>
     <div class="card">
       <h2>Anmelden</h2>
       <div id="urlBox" class="hide">
@@ -342,8 +344,9 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
     </div>
     <div id="rvKarte">
       <div class="card" style="padding:10px">
-        <div class="chp" id="kTyp"><button type="button" data-kt="kanzel"><i class="ti ti-home-2" aria-hidden="true"></i>Kanzel</button><button type="button" data-kt="leiter"><i class="ti ti-ladder" aria-hidden="true"></i>Leiter</button><button type="button" data-kt="bock"><i class="ti ti-crosshair" aria-hidden="true"></i>DJ-Bock</button><button type="button" id="kWindB" aria-pressed="false" title="Nur Sitze, die zum Wind passen"><i class="ti ti-wind" aria-hidden="true"></i>Wind</button></div>
+        <div class="chp" id="kTyp"><button type="button" data-kt="kanzel"><i class="ti ti-home-2" aria-hidden="true"></i>Kanzel</button><button type="button" data-kt="leiter"><i class="ti ti-ladder" aria-hidden="true"></i>Leiter</button><button type="button" data-kt="bock"><i class="ti ti-crosshair" aria-hidden="true"></i>DJ-Bock</button><button type="button" id="kWindB" aria-pressed="false" title="Nur Sitze, die zum Wind passen"><i class="ti ti-wind" aria-hidden="true"></i>Wind</button><button type="button" id="kKirrB" aria-pressed="true" aria-label="Kirrungen" title="Kirrungen anzeigen"><i class="ti ti-wheat" aria-hidden="true"></i></button></div>
       </div>
+      <div class="card hide" id="kBar" style="padding:10px"><div id="kBarTxt" style="font-weight:600;margin-bottom:8px"></div><div class="row" id="kBarBtn"></div></div>
       <div class="card" style="padding:0;overflow:hidden"><div id="kMap" role="application" aria-label="Revierkarte"></div></div>
       <p id="kMsg" class="mut" style="margin:6px 2px"></p>
     </div>
@@ -425,6 +428,11 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
       <div class="lst" id="ansList"></div>
       <div style="margin-top:10px"><button class="btn sec" data-act="ansNew">+ Ansitzeinrichtung</button></div>
     </details></div>
+    <div class="card"><details class="fold" data-fold="kir">
+      <summary><h2>Kirrungen</h2><span class="mut" id="cnt_kir"></span></summary>
+      <div class="lst" id="kirList"></div>
+      <div style="margin-top:10px"><button class="btn sec" data-act="kirNew">+ Kirrung</button></div>
+    </details></div>
     </div>
     <div id="svStat" class="stat hide">
     <div class="yr"><button class="btn sec sm fit" id="yPrev" aria-label="Vorjahr"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><b id="yLbl"></b><button class="btn sec sm fit" id="yNext" aria-label="Folgejahr"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>
@@ -483,7 +491,7 @@ function parseEan(raw) {
 /* ------------------------------------------------------------------- Server */
 /* ---- Zwischenspeicher: Daten sofort aus dem Speicher zeigen, im Hintergrund aktualisieren */
 const RC = { mem: {}, ttl: 30000, gen: 0, startPending: false };
-const RC_READ = { belegungen: 1, belegungenAlle: 1, init: 1, nutzer: 1, start: 1, bestand: 1, rechnungen: 1, rechnung: 1, offene: 1, statistik: 1, strecke: 1, ansitze: 1, aufgaben: 1, abschuss: 1, wuensche: 1 };
+const RC_READ = { belegungen: 1, belegungenAlle: 1, init: 1, nutzer: 1, start: 1, bestand: 1, rechnungen: 1, rechnung: 1, offene: 1, statistik: 1, strecke: 1, ansitze: 1, kirrungen: 1, grenzen: 1, aufgaben: 1, abschuss: 1, wuensche: 1 };
 const RC_INIT = { artikelSave: 1, lagerortSave: 1, kundeSave: 1 };
 const rcKey = (a, p) => 'waidr_c_' + S.user + '|' + a + '|' + JSON.stringify(p || {});
 function rcGet(k) {
@@ -649,7 +657,7 @@ function applyInit(r) {
   const def = ls.get('wl_lager_' + S.user);
   const act = S.lagerorte.filter(l => l.aktiv);
   S.lagerort = act.some(l => l.name === def) ? def : (act[0] ? act[0].name : '');
-  renderLager(); renderKunden(); S.wuensche = null; S.res = []; S.strecke = null; S.aufg = null; S.plan = null; S.ansitze = []; S.windNow = null; loadAnsitzeQuiet(); S.rv = 'karte'; S.ast = 'offen'; S.erl = ''; loadStreckeQuiet(); loadWuenscheQuiet(); S.sub = {}; setTab('bestand'); qRestore();
+  renderLager(); renderKunden(); S.wuensche = null; S.res = []; S.strecke = null; S.aufg = null; S.plan = null; S.ansitze = []; S.windNow = null; S.kirr = []; S.grenzen = []; loadAnsitzeQuiet(); loadKirrQuiet(); loadGrenzenQuiet(); S.rv = 'karte'; S.ast = 'offen'; S.erl = ''; loadStreckeQuiet(); loadWuenscheQuiet(); S.sub = {}; setTab('bestand'); qRestore();
 }
 
 /* -------------------------------------------------------------------- Tabs */
@@ -1279,7 +1287,7 @@ $('#bSearchB').onclick = () => {
 
 /* ---- Revierkarte (Prototyp) */
 S.kTyp = S.kTyp || { kanzel: true, leiter: true, bock: false };
-let kRingG = null, kRingOn = false, kMeLL = null, kMap = null, kBase = 'osm', kTiles = {}, kPins = null, kSecs = null, kWindEl = null, kMe = null, kLoadP = null, kFit = true;
+let kGrenzG = null, kKirrG = null, kDrawG = null, kMode = null, kPts = [], kPickCtx = null, kRingG = null, kRingOn = false, kMeLL = null, kMap = null, kBase = 'osm', kTiles = {}, kPins = null, kSecs = null, kWindEl = null, kMe = null, kLoadP = null, kFit = true;
 function kLeaflet() {
   if (window.L) return Promise.resolve();
   if (kLoadP) return kLoadP;
@@ -1308,13 +1316,15 @@ async function loadKarte() {
   if (!S.ansitze) loadAnsitzeQuiet().then(() => { if (S.rv === 'karte') renderKarte(); });
   apiSWR('belegungen', null, r => { S.bel = r.belegungen; if (S.rv === 'karte') renderKarte(); }).catch(() => { });
   getWindNow().then(w => { if (w && S.rv === 'karte') renderKarte(); });
+  loadKirrQuiet(); loadGrenzenQuiet();
 }
 function kInit() {
   kMap = L.map('kMap', { zoomControl: true, zoomSnap: 0.1, zoomDelta: 0.5 }).setView([CONFIG.WIND.lat, CONFIG.WIND.lon], 14);
   kTiles.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
   kTiles.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics' });
   kTiles.osm.addTo(kMap);
-  kSecs = L.layerGroup().addTo(kMap); kPins = L.layerGroup().addTo(kMap);
+  kGrenzG = L.layerGroup().addTo(kMap); kSecs = L.layerGroup().addTo(kMap); kKirrG = L.layerGroup().addTo(kMap); kPins = L.layerGroup().addTo(kMap); kDrawG = L.layerGroup().addTo(kMap);
+  kMap.on('click', kMapClick);
   const Ctl = L.Control.extend({
     options: { position: 'topleft' },
     onAdd() {
@@ -1337,6 +1347,8 @@ function kInit() {
       mk('ti-radar-2', 'Entfernungsringe', a => {
         kRingOn = !kRingOn; a.style.background = kRingOn ? 'var(--btn2, #e4e9e1)' : ''; kRings();
       });
+      mk('ti-polygon', 'Reviergrenze zeichnen', () => kStartDraw());
+      mk('ti-map-pin-plus', 'Kirrung hinzufügen', () => kStartPick({ id: '', draft: {} }));
       L.DomEvent.disableClickPropagation(d); return d;
     }
   });
@@ -1384,13 +1396,14 @@ function renderKarte() {
     if (kMap.getZoom() >= 15) m.bindTooltip(esc(a.name), { permanent: true, direction: 'right', offset: [14, 0], className: 'kLbl' });
     m.addTo(kPins);
   });
+  kRenderExtra();
   if (kFit && pos.length) { kFit = false; kMap.fitBounds(L.latLngBounds(pos.map(a => [a.lat, a.lng])), { paddingTopLeft: [50, 40], paddingBottomRight: [70, 30], maxZoom: 17 }); }
 }
 function kPopup(a) {
   const st = kStatus(a), me = st.c === 'mine';
   const stTxt = st.rs.length ? st.rs.map(x => x.schicht + ': ' + esc(x.nutzer === S.user && !x.gast ? 'du' : belWho(x))).join(', ') : 'frei';
   return '<div class="kPop"><b>' + esc(a.name) + '</b><small>' + esc(a.typ + (a.blick && a.blick.length ? ' · Blick ' + ansBlick(a) : '') + (a.zustand ? ' · ' + a.zustand : '')) + '</small><small>Heute: ' + stTxt + '</small>' +
-    '<div class="kpb"><button type="button" class="btn sm" data-k="bel"><i class="ti ti-calendar-event" aria-hidden="true"></i>' + (me ? 'Ändern' : 'Belegen') + '</button><a class="btn sec sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng + '"><i class="ti ti-route" aria-hidden="true"></i>Navi</a></div></div>';
+    '<div class="kpb"><button type="button" class="btn sm" data-k="bel"><i class="ti ti-calendar-event" aria-hidden="true"></i>' + (me ? 'Ändern' : 'Belegen') + '</button></div></div>';
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('#kTyp button[data-kt]'); if (t) { S.kTyp[t.dataset.kt] = !S.kTyp[t.dataset.kt]; renderKarte(); return; }
@@ -1398,6 +1411,128 @@ document.addEventListener('click', e => {
     if (S.kWind) { S.kWind = false; renderKarte(); return; }
     getWindNow().then(w => { if (!w) return toast('Keine Winddaten verfügbar'); S.kWind = true; renderKarte(); });
   }
+});
+
+/* Kirrungen & Reviergrenzen */
+S.kirr = S.kirr || []; S.grenzen = S.grenzen || [];
+async function loadKirrQuiet() { try { await apiSWR('kirrungen', null, r => { S.kirr = r.kirrungen; if (S.rv === 'karte') renderKarte(); if (S.tab === 'stamm') renderStamm(); }); } catch (e) { } }
+async function loadGrenzenQuiet() { try { await apiSWR('grenzen', null, r => { S.grenzen = r.grenzen; if (S.rv === 'karte') renderKarte(); }); } catch (e) { } }
+function kirrAge(k) {
+  if (!k.befuellt) return 'noch nie befüllt';
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(k.befuellt); if (!m) return 'befüllt ' + k.befuellt;
+  const n = new Date(), d0 = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])), d = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - d0) / 86400000);
+  return d <= 0 ? 'heute befüllt' : d === 1 ? 'gestern befüllt' : 'befüllt vor ' + d + ' Tagen';
+}
+function kRenderExtra() {
+  kGrenzG.clearLayers(); kKirrG.clearLayers(); kDrawG.clearLayers();
+  (S.grenzen || []).forEach(g => {
+    const pl = L.polygon(g.punkte, { color: '#d62828', weight: 3, fill: false, interactive: !kMode }).addTo(kGrenzG);
+    pl.bindPopup(() => '<div class="kPop"><b>' + esc(g.name) + '</b><small>Reviergrenze · ' + g.punkte.length + ' Punkte</small><div class="kpb"><button type="button" class="btn sec sm" data-k="gdel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button></div></div>');
+    pl.on('popupopen', e => {
+      const b = e.popup.getElement() && e.popup.getElement().querySelector('[data-k=gdel]');
+      if (b) b.onclick = async () => {
+        if (!confirm('Grenze „' + g.name + '“ löschen?')) return;
+        kMap.closePopup();
+        try { await api('grenzeDelete', { id: g.id }); S.grenzen = S.grenzen.filter(x => x.id !== g.id); renderKarte(); toast('Grenze gelöscht'); } catch (er) { toast(er.message); }
+      };
+    });
+  });
+  if (S.kKirr !== false) (S.kirr || []).filter(k => k.aktiv && k.lat != null && k.lng != null).forEach(k => {
+    const m = L.marker([k.lat, k.lng], { icon: L.divIcon({ className: '', html: '<div class="kmk kir"><i class="ti ti-wheat" aria-hidden="true"></i></div>', iconSize: [34, 34], iconAnchor: [17, 17] }), title: k.name, alt: k.name, keyboard: true });
+    m.bindPopup(() => '<div class="kPop"><b>' + esc(k.name) + '</b><small>' + esc((k.futter ? k.futter + ' · ' : '') + kirrAge(k)) + '</small>' + (k.bemerkung ? '<small>' + esc(k.bemerkung) + '</small>' : '') +
+      '<div class="kpb w"><button type="button" class="btn sm" data-k="fill"><i class="ti ti-check" aria-hidden="true"></i>Befüllt heute</button><button type="button" class="btn sec sm" data-k="edit"><i class="ti ti-edit" aria-hidden="true"></i>Bearbeiten</button></div></div>');
+    m.on('popupopen', e => {
+      const el = e.popup.getElement(); if (!el) return;
+      el.querySelector('[data-k=edit]').onclick = () => { kMap.closePopup(); askKirrung(k.id); };
+      el.querySelector('[data-k=fill]').onclick = async () => {
+        kMap.closePopup();
+        try { await api('kirrungSave', { id: k.id, name: k.name, futter: k.futter, befuellt: todayDe(), bemerkung: k.bemerkung, lat: k.lat, lng: k.lng, aktiv: true }); k.befuellt = todayDe(); toast(k.name + ': heute befüllt'); } catch (er) { toast(er.message); }
+      };
+    });
+    if (kMap.getZoom() >= 15) m.bindTooltip(esc(k.name), { permanent: true, direction: 'right', offset: [14, 0], className: 'kLbl' });
+    m.addTo(kKirrG);
+  });
+  $('#kKirrB').classList.toggle('on', S.kKirr !== false); $('#kKirrB').setAttribute('aria-pressed', S.kKirr !== false ? 'true' : 'false');
+  if (kMode === 'draw' && kPts.length) {
+    (kPts.length >= 3 ? L.polygon(kPts, { color: '#d62828', weight: 3, dashArray: '6 6', fillOpacity: .06, interactive: false }) : L.polyline(kPts, { color: '#d62828', weight: 3, dashArray: '6 6', interactive: false })).addTo(kDrawG);
+    kPts.forEach((p, i) => L.circleMarker(p, { radius: i === kPts.length - 1 ? 6 : 4, color: '#d62828', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(kDrawG));
+  }
+}
+function kBarRender() {
+  const bar = $('#kBar'); bar.classList.toggle('hide', !kMode);
+  if (!kMode) return;
+  const btn = (id, ic, t, cls) => '<button type="button" class="btn ' + (cls || 'sec') + ' sm" id="' + id + '"><i class="ti ' + ic + '" aria-hidden="true"></i>' + t + '</button>';
+  if (kMode === 'draw') {
+    $('#kBarTxt').textContent = 'Reviergrenze: Eckpunkte auf der Karte antippen (' + kPts.length + ')';
+    $('#kBarBtn').innerHTML = btn('kbUndo', 'ti-arrow-back-up', 'Zurück') + btn('kbDone', 'ti-check', 'Fertig', '') + btn('kbCancel', 'ti-x', 'Abbrechen');
+    $('#kbUndo').disabled = !kPts.length; $('#kbDone').disabled = kPts.length < 3;
+    $('#kbUndo').onclick = () => { kPts.pop(); kBarRender(); renderKarte(); };
+    $('#kbDone').onclick = kFinishDraw;
+  } else {
+    $('#kBarTxt').textContent = 'Position der Kirrung auf der Karte antippen';
+    $('#kBarBtn').innerHTML = btn('kbCancel', 'ti-x', 'Abbrechen');
+  }
+  $('#kbCancel').onclick = () => { const c = kPickCtx; kMode = null; kPts = []; kPickCtx = null; kBarRender(); renderKarte(); if (c) askKirrung(c.id, c.draft); };
+}
+function kStartDraw() { kMode = 'draw'; kPts = []; kPickCtx = null; kBarRender(); renderKarte(); }
+function kStartPick(ctx) {
+  kPickCtx = ctx; kMode = 'pick'; kPts = [];
+  if (S.tab !== 'strecke' || S.rv !== 'karte') { S.rv = 'karte'; setTab('strecke'); }
+  kBarRender(); renderKarte();
+}
+function kMapClick(e) {
+  if (kMode === 'draw') { kPts.push([Math.round(e.latlng.lat * 1e6) / 1e6, Math.round(e.latlng.lng * 1e6) / 1e6]); kBarRender(); renderKarte(); }
+  else if (kMode === 'pick') {
+    const c = kPickCtx; kMode = null; kPickCtx = null; kBarRender(); renderKarte();
+    askKirrung(c.id, Object.assign({}, c.draft, { lat: Math.round(e.latlng.lat * 1e6) / 1e6, lng: Math.round(e.latlng.lng * 1e6) / 1e6 }));
+  }
+}
+function kFinishDraw() {
+  if (kPts.length < 3) return toast('Mindestens 3 Punkte');
+  openModal('<h2>Reviergrenze speichern</h2><label>Name</label><input id="gnName" maxlength="60" autocomplete="off" value="Reviergrenze"><p class="mut">' + kPts.length + ' Punkte, wird als geschlossene rote Linie gezeichnet.</p><p id="mErr" class="mut" style="color:var(--err)"></p><div class="row"><button class="btn sec" id="mCancel">Weiter zeichnen</button><button class="btn" id="mSave">Speichern</button></div>');
+  $('#mCancel').onclick = closeModal;
+  $('#mSave').onclick = async () => {
+    const nm = $('#gnName').value.trim(); if (!nm) { $('#mErr').textContent = 'Bitte einen Namen angeben.'; return; }
+    try {
+      const r = await api('grenzeSave', { id: '', name: nm, punkte: kPts });
+      S.grenzen = (S.grenzen || []).concat([{ id: r.id, name: nm, punkte: kPts.slice(), geschlossen: true }]);
+      closeModal(); kMode = null; kPts = []; kBarRender(); renderKarte(); toast('Grenze gespeichert');
+    } catch (e) { $('#mErr').textContent = e.message; }
+  };
+}
+function askKirrung(id, draft) {
+  const ex = id ? (S.kirr || []).filter(x => x.id === id)[0] : null, d = Object.assign({}, ex || {}, draft || {});
+  let pos = d.lat != null && d.lng != null ? { lat: d.lat, lng: d.lng } : null;
+  const fut = Array.from(new Set((S.kirr || []).map(k => k.futter).concat(['Mais']).filter(Boolean)));
+  const posTxt = () => pos ? pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5) : 'noch keine Position';
+  openModal('<h2>' + (ex ? 'Kirrung bearbeiten' : 'Neue Kirrung') + '</h2>' +
+    '<label>Name</label><input id="kiName" maxlength="60" autocomplete="off" value="' + esc(d.name || '') + '">' +
+    '<label>Futterart (optional)</label><input id="kiFut" maxlength="60" list="kiFl" autocomplete="off" value="' + esc(d.futter || '') + '"><datalist id="kiFl">' + fut.map(f => '<option value="' + esc(f) + '">').join('') + '</datalist>' +
+    '<label>Letzte Befüllung (optional)</label><div class="row"><input id="kiBef" type="date" value="' + (d.befuellt ? deToIso(d.befuellt) : '') + '"><button type="button" class="btn sec sm fit" id="kiHeute">Heute</button></div>' +
+    '<label>Bemerkung (optional)</label><textarea id="kiBem" rows="2" maxlength="300">' + esc(d.bemerkung || '') + '</textarea>' +
+    '<label>Position</label><p id="kiPos" style="margin:0 0 6px">' + posTxt() + '</p><div class="row"><button type="button" class="btn sec sm" id="kiMap"><i class="ti ti-map-pin" aria-hidden="true"></i>Auf Karte wählen</button><button type="button" class="btn sec sm" id="kiGps"><i class="ti ti-current-location" aria-hidden="true"></i>Mein Standort</button></div>' +
+    '<label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="kiAkt"' + (d.aktiv === false ? '' : ' checked') + '>aktiv</label>' +
+    '<p id="mErr" class="mut" style="color:var(--err)"></p><div class="row"><button class="btn sec" id="mCancel">Abbrechen</button><button class="btn" id="mSave">Speichern</button></div>');
+  const collect = () => ({ name: $('#kiName').value.trim(), futter: $('#kiFut').value.trim(), befuellt: $('#kiBef').value ? isoToDe($('#kiBef').value) : '', bemerkung: $('#kiBem').value.trim(), aktiv: $('#kiAkt').checked, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null });
+  $('#mCancel').onclick = closeModal;
+  $('#kiHeute').onclick = () => { $('#kiBef').value = isoToday(); };
+  $('#kiMap').onclick = () => { const dr = collect(); closeModal(); kStartPick({ id: id || '', draft: dr }); };
+  $('#kiGps').onclick = () => {
+    if (!navigator.geolocation) { $('#mErr').textContent = 'Standort nicht verfügbar.'; return; }
+    $('#kiPos').textContent = 'Standort wird ermittelt …';
+    navigator.geolocation.getCurrentPosition(p => { pos = { lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6 }; $('#kiPos').textContent = posTxt(); },
+      () => { $('#kiPos').textContent = posTxt(); $('#mErr').textContent = 'Standort nicht ermittelbar.'; }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+  $('#mSave').onclick = async () => {
+    const v = collect(); if (!v.name) { $('#mErr').textContent = 'Bitte einen Namen angeben.'; return; }
+    try {
+      await api('kirrungSave', Object.assign({ id: ex ? ex.id : '' }, v, { lat: v.lat == null ? '' : v.lat, lng: v.lng == null ? '' : v.lng }));
+      closeModal(); await loadKirrQuiet(); renderStamm(); if (S.rv === 'karte') renderKarte(); toast('Kirrung gespeichert');
+    } catch (e) { $('#mErr').textContent = e.message; }
+  };
+}
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#kKirrB')) { S.kKirr = S.kKirr === false; renderKarte(); }
 });
 
 /* ---- Aufgaben (Revierarbeit) */
@@ -2000,6 +2135,8 @@ function renderStamm() {
   $('#lagerList').innerHTML = S.lagerorte.map(l => '<div class="it ' + (l.aktiv ? '' : 'off') + '"><div class="n">' + esc(l.name) + '<small>' + (l.aktiv ? 'aktiv' : 'inaktiv') + '</small></div><button class="btn sec sm fit" data-act="lagerEdit" data-name="' + esc(l.name) + '">Bearbeiten</button></div>').join('') || '<p class="mut">Noch keine Lagerorte.</p>';
   $('#artList').innerHTML = S.artikelList.slice().sort((a, b) => a.code.localeCompare(b.code)).map(a => '<div class="it ' + (a.aktiv ? '' : 'off') + '"><div class="n">' + esc(a.bezeichnung) + '<small>' + a.code + ' · ' + fmtEur(a.preis) + '/kg' + (a.aktiv ? '' : ' · inaktiv') + '</small></div><button class="btn sec sm fit" data-act="artEdit" data-code="' + a.code + '">Bearbeiten</button></div>').join('') || '<p class="mut">Noch keine Artikel.</p>';
   $('#ansList').innerHTML = (S.ansitze || []).map(a => '<div class="it ' + (a.aktiv ? '' : 'off') + '"><div class="n">' + esc(a.name) + '<small>' + esc(a.typ + (a.blick.length ? ' · Blick ' + ansBlick(a) : ' · keine Blickrichtung') + (a.aktiv ? '' : ' · inaktiv')) + '</small></div><button class="btn sec sm fit" data-act="ansEdit" data-id="' + esc(a.id) + '">Bearbeiten</button></div>').join('') || '<p class="mut">Noch keine Ansitzeinrichtungen.</p>';
+  $('#kirList').innerHTML = (S.kirr || []).map(k => '<div class="it ' + (k.aktiv ? '' : 'off') + '"><div class="n">' + esc(k.name) + '<small>' + esc((k.futter ? k.futter + ' · ' : '') + kirrAge(k) + (k.lat == null ? ' · keine Position' : '') + (k.aktiv ? '' : ' · inaktiv')) + '</small></div><button class="btn sec sm fit" data-act="kirEdit" data-id="' + esc(k.id) + '">Bearbeiten</button></div>').join('') || '<p class="mut">Noch keine Kirrungen.</p>';
+  $('#cnt_kir').textContent = (S.kirr || []).length;
   $('#cnt_ans').textContent = (S.ansitze || []).length;
   $('#cnt_lager').textContent = S.lagerorte.length; $('#cnt_kunden').textContent = S.kunden.length; $('#cnt_art').textContent = S.artikelList.length;
   document.querySelectorAll('details.fold').forEach(d => {
@@ -2271,6 +2408,8 @@ document.addEventListener('click', e => {
     else if (a === 'ausBack') setRv('bel');
     else if (a === 'ansNew') askAnsitz('');
     else if (a === 'ansEdit') askAnsitz(t.dataset.id);
+    else if (a === 'kirNew') askKirrung('');
+    else if (a === 'kirEdit') askKirrung(t.dataset.id);
     else if (a === 'aufNew') askAufgabe('');
     else if (a === 'aufEdit') askAufgabe(t.dataset.id);
     else if (a === 'aufCheck') aufCheck(t.dataset.id, t.dataset.done === '1');

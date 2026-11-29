@@ -1,4 +1,4 @@
-# Waidr – Einrichtung (ca. 20 Minuten)
+# Waidsicht – Einrichtung (ca. 20 Minuten)
 
 Du brauchst: ein Google-Konto, ein GitHub-Konto (oder Netlify) und die Datei `Code.gs` für Google und für GitHub `index.html` samt Logo-Dateien (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon.svg`, `manifest.webmanifest`).
 
@@ -103,13 +103,15 @@ Hinweis: Ein öffentliches Repository ist für jeden einsehbar, die Server-URL s
 - Kunden anlegen, umbenennen (Bestand und Rechnungen werden mit umbenannt), deaktivieren.
 - Lagerorte anlegen, umbenennen (Bestand wird mitgezogen), deaktivieren.
 - Artikel anlegen oder ändern (Preis, Bezeichnung, aktiv/inaktiv).
+- Kirrungen anlegen und ändern (siehe Revier > Karte).
+- **PDF-Export des Bestands:** Wurstfleisch bleibt draußen, Sorten mit mehr als 5 Packungen erscheinen in einer Zeile mit Anzahl und Gewichtsbereich.
 - Alles liegt auch direkt im Google Sheet und kann dort bearbeitet werden. Die Blätter-Überschriften nicht ändern.
 
-**Schnelleres Laden (Zwischenspeicher)**: Die App merkt sich die zuletzt geladenen Daten auf dem Gerät. Beim Öffnen und beim Tabwechsel erscheinen sie sofort, im Hintergrund holt die App den aktuellen Stand und tauscht ihn bei Änderungen aus. Der Start holt alle Daten in einem einzigen Serveraufruf. Innerhalb von 30 Sekunden fragt die App nicht erneut beim Server nach. Nach eigenen Änderungen (Scannen, Speichern, Abhaken) zeigt sie nie den alten Stand, sondern wartet auf die frischen Daten. Beim Abmelden werden die gespeicherten Daten gelöscht. Für die Anzeige ohne Netz gilt: Listen sind lesbar, Scans werden gemerkt und später gesendet (siehe Schlechter Empfang), alles andere braucht Verbindung. Bei Zeitüberschreitung versucht die App Abrufe mehrfach, ohne zu blockieren. Die Datei `sw.js` (Version `waidr-v3`) gehört neben `index.html` ins GitHub-Repository, sie speichert die Seite selbst, die Icons und die Symbolschrift. Beim Start der Seite lädt sie zuerst aus dem Gerätespeicher und prüft im Hintergrund auf Neues, nach einem Update ist daher oft ein zweites Neuladen nötig. Mit „Zum Home-Bildschirm hinzufügen" läuft Waidr dann wie eine App.
+**Schnelleres Laden (Zwischenspeicher)**: Die App merkt sich die zuletzt geladenen Daten auf dem Gerät. Beim Öffnen und beim Tabwechsel erscheinen sie sofort, im Hintergrund holt die App den aktuellen Stand und tauscht ihn bei Änderungen aus. Der Start holt alle Daten in einem einzigen Serveraufruf. Innerhalb von 30 Sekunden fragt die App nicht erneut beim Server nach. Nach eigenen Änderungen (Scannen, Speichern, Abhaken) zeigt sie nie den alten Stand, sondern wartet auf die frischen Daten. Beim Abmelden werden die gespeicherten Daten gelöscht. Für die Anzeige ohne Netz gilt: Listen sind lesbar, Scans werden gemerkt und später gesendet (siehe Schlechter Empfang), alles andere braucht Verbindung. Bei Zeitüberschreitung versucht die App Abrufe mehrfach, ohne zu blockieren. Die Datei `sw.js` (Version `waidsicht-v5`) gehört neben `index.html` ins GitHub-Repository, sie speichert die Seite selbst, die Icons und die Symbolschrift. Beim Start der Seite lädt sie zuerst aus dem Gerätespeicher und prüft im Hintergrund auf Neues, nach einem Update ist daher oft ein zweites Neuladen nötig. Mit „Zum Home-Bildschirm hinzufügen" läuft Waidsicht dann wie eine App.
 
 **Navigation**: Die App hat fünf Tabs: **Bestand** (Startansicht), **Scannen**, **Verkauf** (Rechnungen | Wünsche, Startansicht sind die Rechnungen), **Revier** und **Stammdaten**. Die Umschaltung steht jeweils oben im Tab, die App merkt sich je Tab die zuletzt geöffnete Ansicht. Weiter unten in dieser Anleitung ist mit „Tab Scannen“, „Bestand“, „Wünsche“ und „Rechnungen“ die jeweilige Ansicht gemeint.
 
-**Tab Revier** hat fünf Ansichten: **Wind**, **Strecke**, **Abschussplan**, **Aufgaben** und **Ansitz** (Belegung). Der Wind liegt nicht mehr oben in der Kopfzeile, sondern hier: Windrichtung und -stärke für das Revier mit Vorhersage der nächsten 6 Stunden, per Knopf auch für den eigenen Standort.
+**Tab Revier** hat sechs Ansichten: **Karte** (Startansicht), **Wind**, **Strecke**, **Abschussplan**, **Aufgaben** und **Ansitz** (Belegung). Der Wind liegt nicht mehr oben in der Kopfzeile, sondern hier: Windrichtung und -stärke für das Revier mit Vorhersage der nächsten 6 Stunden, per Knopf auch für den eigenen Standort.
 
 **Revier > Ansitz (Belegung)**: Hier tragt ihr ein, wer wann auf welchem Ansitz sitzt, damit niemand doppelt hinfährt. Oben stellst du mit **‹ ›** oder dem Datumsfeld den Tag ein (nur heute und später). Die Kacheln zeigen, wie viele Ansitze morgens und abends noch frei sind und wie viele Belegungen du hast. Mit dem Suchfeld findest du einen Ansitz schnell.
 - Jede Zeile hat zwei Knöpfe, **Morgen** und **Abend**. **frei** (weißer Rand) antippen öffnet die Belegung: **Schicht** wählen (Morgen, Abend oder **Ganztägig**) und mit **Belegen** speichern. Dein eigener Eintrag ist grün, die Einträge anderer grau mit ihrem Namen. Ganztägig zeigt auf beiden Knöpfen **ganztägig** und den Namen.
@@ -118,7 +120,13 @@ Hinweis: Ein öffentliches Repository ist für jeden einsehbar, die Server-URL s
 - **Freigeben:** Auf einen belegten Knopf tippen und **Freigeben**. Das darf jeder, auch bei Einträgen anderer. Unter **Meine Belegungen** stehen alle deine kommenden Belegungen, Antippen öffnet sie.
 - Nur aktive Ansitze erscheinen (Stammdaten > Ansitzeinrichtungen). Vergangene Belegungen bleiben im Blatt „Ansitzbelegung", werden in der App aber nicht mehr gezeigt.
 
-**Revier > Strecke**: Streckenliste der Erlegungen. Mit **+ Erlegung erfassen** gibst du Datum, Uhrzeit, Wildart, Geschlecht, Alter in Jahren (ganze Zahl, optional), Erleger und optional Gewicht (kg) und Wildmarke ein. Oben filterst du nach Jagdjahr (1. April bis 31. März) und Wildart und siehst Stückzahl, Gewicht und die Zahl je Wildart. Antippen einer Erlegung öffnet sie zum Bearbeiten oder Löschen. Löschen geht nicht, solange Packungen daran hängen.
+**Revier > Karte**: Karte des Reviers (OpenStreetMap, per Knopf Satellit von Esri). Jeder aktive Ansitz ist ein Marker, Antippen öffnet **Belegen/Ändern**. Ein Marker ist als belegt markiert, wenn heute eine Belegung eingetragen ist.
+- **Chips oben:** Kanzel, Leiter, DJ-Bock (standardmäßig aus), Wind und Kirrungen blenden Typen ein oder aus. **Wind** zeigt nur Sitze, deren Blickrichtung zum aktuellen Wind passt (Abweichung bis 45°).
+- **Knöpfe in der Karte:** Satellit, Standort, Ringe (Entfernungsringe), Reviergrenze zeichnen, Kirrung hinzufügen. Der Standardzoom zeigt alle Sitze eng.
+- **Reviergrenze (rot):** Eckpunkte antippen, **Zurück** nimmt den letzten weg, **Fertig** fragt nach einem Namen und speichert die Grenze für alle Nutzer. Antippen der roten Linie öffnet **Löschen**. Einzelne Punkte lassen sich nicht ändern, die Grenze wird gelöscht und neu gezeichnet.
+- **Kirrungen:** Marker mit Ähre. Das Popup zeigt Futterart und „befüllt vor N Tagen", dazu **Befüllt heute** und **Bearbeiten**. Anlegen und ändern geht auch unter Stammdaten > Kirrungen (Name, Futterart, letzte Befüllung, Bemerkung, Position per Karte oder Standort, aktiv).
+
+**Revier > Strecke**: Streckenliste der Erlegungen. Mit **+ Erlegung erfassen** gibst du Datum, Uhrzeit, Wildart (Auswahl mit Symbolen, auch Fuchs und Dachs ohne Abschussplan), Geschlecht, Alter in Jahren (ganze Zahl, optional), Erleger und optional Gewicht (kg) und Wildmarke ein. Oben filterst du nach Jagdjahr (1. April bis 31. März) und Wildart und siehst Stückzahl, Gewicht und die Zahl je Wildart. Antippen einer Erlegung öffnet sie zum Bearbeiten oder Löschen. Löschen geht nicht, solange Packungen daran hängen.
 
 **Revier > Aufgaben**: Aufgabenliste für die Revierarbeit (z. B. Kanzel reparieren, Kirrung auffüllen). Mit **+ Aufgabe** legst du Titel, optional Notiz, Verantwortlichen und Fälligkeitsdatum an. Das Kästchen links hakt eine Aufgabe ab, nochmal antippen öffnet sie wieder. Antippen des Titels öffnet Bearbeiten und Löschen. Oben wechselst du zwischen **Offen** und **Erledigt** und filterst nach Verantwortlich (Alle, Meine, Ohne Zuständigen oder eine Person). Offene Aufgaben sind nach Fälligkeit sortiert, überfällige stehen rot markiert oben. Erledigt zeigt, wer wann abgehakt hat.
 
@@ -137,6 +145,10 @@ Hinweis: Ein öffentliches Repository ist für jeden einsehbar, die Server-URL s
 **Blatt „Strecke"**: ID, Datum, Uhrzeit, Wildart, Geschlecht, Alter in Jahren (ganze Zahl, optional), Erleger, Gewicht (kg), Wildmarke, Erfasst von, Plankategorie, Ansitz. Im Blatt „Bestand" gibt es dazu die Spalte Erlegung mit der ID der Erlegung.
 
 **Blatt „Ansitze"**: ID, Name, Typ, Blickrichtung, Dach, Zustand, Bemerkung, Breite, Länge, Aktiv.
+
+**Blatt „Kirrungen"**: ID, Name, Futterart, Letzte Befüllung, Bemerkung, Breite, Länge, Aktiv. Das Blatt legt das Backend selbst an.
+
+**Blatt „Grenzen"**: ID, Name, Punkte, Geschlossen. Das Blatt legt das Backend selbst an.
 
 **Blatt „Ansitzbelegung"**: ID, Datum, Ansitz-ID, Schicht (Morgen, Abend, Ganztägig), Nutzer, Jagdgast, Erstellt am. Das Blatt legt das Backend beim ersten Aufruf nach dem Update selbst an.
 
@@ -167,21 +179,21 @@ Aufbau des Codes (13 Stellen, nach deinen Etiketten): `28` + Wildart (2) + Fleis
 Das Backup legt eine Kopie des gesamten Google Sheets im Drive-Ordner **Waidr Backups** ab. Es bleiben die letzten 12 Kopien, ältere werden automatisch in den Papierkorb verschoben.
 
 1. Neuen `Code.gs` einspielen und neue Version bereitstellen (siehe Update unten).
-2. Google Sheet **neu laden** (F5). Es erscheint das Menü **Waidr**.
-3. **Waidr > Wöchentliches Backup einschalten**. Beim ersten Mal fragt Google nach Berechtigungen (Zugriff auf Drive und Trigger). Mit deinem Konto **Zulassen**. Bei "Google hat diese App nicht überprüft" auf **Erweitert > Weiter** gehen, denn das Skript gehört dir.
-4. Ab jetzt läuft das Backup sonntags gegen 3 Uhr. Mit **Waidr > Backup jetzt erstellen** erzeugst du sofort eine Kopie, mit **Wöchentliches Backup ausschalten** stoppst du es.
+2. Google Sheet **neu laden** (F5). Es erscheint das Menü **Waidsicht**.
+3. **Waidsicht > Wöchentliches Backup einschalten**. Beim ersten Mal fragt Google nach Berechtigungen (Zugriff auf Drive und Trigger). Mit deinem Konto **Zulassen**. Bei "Google hat diese App nicht überprüft" auf **Erweitert > Weiter** gehen, denn das Skript gehört dir.
+4. Ab jetzt läuft das Backup sonntags gegen 3 Uhr. Mit **Waidsicht > Backup jetzt erstellen** erzeugst du sofort eine Kopie, mit **Wöchentliches Backup ausschalten** stoppst du es.
 
 Zurückspielen: die gewünschte Kopie aus dem Ordner öffnen, die Blätter bei Bedarf in das Original kopieren. Die Zeitplanung gilt nur für die Tabelle, an die das Skript gebunden ist.
 
 ---
 
-## Update einer bestehenden Installation (zuletzt: Ansitzbelegung, Schlechter Empfang, doppelte Scans, 0-€-Rechnungen, Storno mit Rückbuchung)
+## Update einer bestehenden Installation (zuletzt: Karte, Reviergrenze, Kirrungen, Umbenennung in Waidsicht, Ansitzbelegung, Schlechter Empfang, doppelte Scans, 0-€-Rechnungen, Storno mit Rückbuchung)
 
 1. Im Apps-Script-Editor den **kompletten Code ersetzen** durch den neuen `Code.gs`, speichern.
 2. **Bereitstellen > Bereitstellungen verwalten > Bearbeiten (Stift) > Version: Neue Version > Bereitstellen**. Die URL bleibt gleich.
-3. Neue `index.html`, die neue `sw.js` (`waidr-v3`) und die Logo-Dateien (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon.svg`, `manifest.webmanifest`) auf GitHub hochladen (ersetzen bzw. neu hinzufügen). Wer die App schon auf dem Homescreen hat, entfernt das alte Symbol und legt es neu an, damit Name und Logo übernommen werden.
-4. Prüfen: Die Server-URL (`.../exec`) im Browser öffnen, sie zeigt den Stand (zuletzt `2026-11-22-4`). Zeigt sie den alten, wurde keine **neue Version** bereitgestellt.
-5. App auf dem Handy neu laden, bei Bedarf zweimal. Beim Öffnen legt das Backend automatisch fehlende Blätter an (**Kunden**, **Rechnungen**, **Wünsche**, **Strecke**, **Reservierungen**, **Ansitzbelegung**) sowie die Spalten für Kunde, Preis, Rechnungsnr und Erlegung im Blatt **Bestand**. Vorhandene Daten bleiben unverändert. Alte Ausbuchungen haben keinen Kunden und erscheinen nicht unter "Noch nicht abgerechnet".
+3. Neue `index.html`, die neue `sw.js` (`waidsicht-v5`) und die Logo-Dateien (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon.svg`, `manifest.webmanifest`) auf GitHub hochladen (ersetzen bzw. neu hinzufügen). Wer die App schon auf dem Homescreen hat, entfernt das alte Symbol und legt es neu an, damit Name und Logo übernommen werden.
+4. Prüfen: Die Server-URL (`.../exec`) im Browser öffnen, sie zeigt den Stand (zuletzt `2026-11-28-1`). Zeigt sie den alten, wurde keine **neue Version** bereitgestellt.
+5. App auf dem Handy neu laden, bei Bedarf zweimal. Beim Öffnen legt das Backend automatisch fehlende Blätter an (**Kunden**, **Rechnungen**, **Wünsche**, **Strecke**, **Reservierungen**, **Ansitzbelegung**, **Kirrungen**, **Grenzen**) sowie die Spalten für Kunde, Preis, Rechnungsnr und Erlegung im Blatt **Bestand**. Vorhandene Daten bleiben unverändert. Alte Ausbuchungen haben keinen Kunden und erscheinen nicht unter "Noch nicht abgerechnet".
 
 ---
 
