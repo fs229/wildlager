@@ -303,7 +303,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 
   <!-- Strecke -->
   <section id="v-strecke" class="hide">
-    <div class="seg" id="rvSeg"><button data-rv="karte" class="on" aria-label="Karte">Karte</button><button data-rv="wind">Wind</button><button data-rv="strecke">Strecke</button><button data-rv="plan">Abschussplan</button><button data-rv="aufg">Aufgaben</button><button data-rv="bel">Ansitz</button></div>
+    <div class="seg" id="rvSeg"><button data-rv="karte" class="on" aria-label="Karte">Karte</button><button data-rv="wind">Wind</button><button data-rv="strecke">Strecke</button><button data-rv="plan">Plan</button><button data-rv="aufg">Aufgaben</button><button data-rv="bel">Ansitz</button></div>
     <div id="rvStrecke" class="hide">
     <div class="card">
       <button class="btn big" data-act="strNew">+ Erlegung erfassen</button>
@@ -807,7 +807,7 @@ function askErlegung(id) {
       '<label>Wildart</label><input id="eWild" list="eWl" autocomplete="off" value="' + esc(ex ? ex.wildart : '') + '"><datalist id="eWl">' + wl.map(w => '<option value="' + esc(w) + '">').join('') + '</datalist>' +
       '<div class="chp w" id="eWc" style="margin-top:6px">' + wl.map(w => '<button type="button" class="btn sec sm' + (WI[w] ? ' wic' : '') + '" data-w="' + esc(w) + '" aria-label="' + esc(w) + '" title="' + esc(w) + '">' + (WI[w] ? wi(w) : esc(w)) + '</button>').join('') + '</div>' +
       '<div class="row"><div><label>Geschlecht</label>' + sel('eGe', opt.g, ex ? ex.geschlecht : 'unbekannt') + '</div><div><label>Alter (Jahre)</label><input id="eAl" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="optional" value="' + esc(ex ? ex.alter : '') + '"></div></div>' +
-      '<label>Zählt ein auf (Abschussplan)</label><select id="eKat"></select>' +
+      '<label>Zählt ein auf (Plan)</label><select id="eKat"></select>' +
       '<label>Ansitzeinrichtung (optional)</label><select id="eAns"></select><small id="eAnsHint" class="mut" style="display:block"></small>' +
       '<label>Erleger</label><input id="eEr" list="eEl" autocomplete="off" value="' + esc(ex ? ex.erleger : S.user) + '"><datalist id="eEl">' + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>' +
       '<div class="row"><div><label>Gewicht in kg (optional)</label><input id="eGew" inputmode="decimal" placeholder="z. B. 45,5" value="' + (ex && ex.gewichtKg != null ? String(ex.gewichtKg).replace('.', ',') : '') + '"></div>' +
@@ -973,7 +973,7 @@ function askPlan() {
   $('#mCancel').onclick = closeModal;
   $('#mSave').onclick = async () => {
     const items = Array.from(document.querySelectorAll('.pS')).map(i => ({ wildart: i.dataset.w, kategorie: i.dataset.k, soll: i.value.trim() }));
-    try { await api('abschussSave', { jahr: String(jahr), items: items }); closeModal(); await loadPlan(); toast('Abschussplan gespeichert'); } catch (e) { $('#mErr').textContent = e.message; }
+    try { await api('abschussSave', { jahr: String(jahr), items: items }); closeModal(); await loadPlan(); toast('Plan gespeichert'); } catch (e) { $('#mErr').textContent = e.message; }
   };
 }
 
@@ -1214,7 +1214,7 @@ async function bestandPdf() {
   (S.bestand || []).forEach(o => {
     if (resBy[o.ean] > 0) { resBy[o.ean]--; hadRes = true; return; }
     const a = S.artikel[o.artikelcode] || { bezeichnung: 'Artikel ' + o.artikelcode, wildart: '', preis: 0 };
-    if (/wurst/i.test((a.fleischart || '') + ' ' + (a.bezeichnung || ''))) return;
+    if (/wurstfleisch/i.test((a.fleischart || '') + ' ' + (a.bezeichnung || ''))) return;
     n++; (wild[a.wildart || 'Sonstige'] = wild[a.wildart || 'Sonstige'] || []).push({ code: o.artikelcode, name: a.bezeichnung, g: o.gewichtG, preis: a.preis });
   });
   const wk = Object.keys(wild).sort((a, b) => a.localeCompare(b, 'de'));
@@ -2548,7 +2548,7 @@ window.addEventListener('offline', netBadge);
 
 /* ----------------------------------------------------------------- Button-Icons (Tabler), ergänzt automatisch nach Beschriftung */
 const BI = {
-  'Bestand': 'list-details', 'Scannen': 'scan', 'Wünsche': 'heart', 'Rechnungen': 'file-invoice', 'Strecke': 'target-arrow', 'Abschussplan': 'clipboard-list',
+  'Bestand': 'list-details', 'Scannen': 'scan', 'Wünsche': 'heart', 'Rechnungen': 'file-invoice', 'Strecke': 'target-arrow', 'Plan': 'clipboard-list',
   'Wind': 'wind', 'Aufgaben': 'checklist', 'Statistik': 'chart-bar', 'Stammdaten': 'adjustments', 'Kamera starten': 'camera', 'Kamera stoppen': 'camera-off',
   'Einbuchen': 'package-import', 'Ausbuchen': 'package-export', 'Umlagern': 'arrows-exchange', '+1 nochmal': 'repeat',
   'Speichern': 'device-floppy', 'Abbrechen': 'x', 'Schließen': 'x', 'Bearbeiten': 'pencil', 'Soll bearbeiten': 'pencil', 'Ändern': 'pencil', 'Löschen': 'trash',
