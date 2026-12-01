@@ -76,6 +76,9 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-right:8px}
 .chip{display:inline-block;background:var(--btn2);border-radius:20px;padding:2px 9px;font-size:12px;margin:2px 3px 0 0}
 .lst .it{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .it .n small{display:block;color:var(--mut)}
+.grp .d div.resv{background:var(--bg-warning,#fdf0d5);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}
+.grp .d .rtag{color:var(--text-warning,#7a5200);font-weight:600}
+.btn.resOn{background:#c98a00;border-color:#c98a00;color:#fff}
 .grp .d .pr{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lst .it .n{flex:1}.lst .it small{color:var(--mut);display:block}
 .off{opacity:.5}
@@ -1906,11 +1909,12 @@ function renderBestand() {
     const gres = S.res.filter(x => x.artikelcode === code), rtot = gres.reduce((a, x) => a + x.anzahl, 0);
     const rchip = rtot ? '<span class="chip" style="background:var(--bg-warning,#fdf0d5);color:var(--text-warning,#7a5200)"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert: ' + rtot + '</span>' : '';
     const lager = e => S.bestand.filter(o => o.ean === e).length;
-    const rrows = gres.map(x => '<div><span>Reserviert für <b>' + esc(x.kunde) + '</b>: ' + x.anzahl + ' × ' + fmtKg(x.gewichtG) + '<br><small class="mut">' + (lager(x.ean) < x.anzahl ? 'Nur ' + lager(x.ean) + ' auf Lager · ' : '') + esc(x.datum + ' · ' + x.nutzer) + '</small></span>' +
-      '<button class="btn sec sm fit" data-act="resEdit" data-id="' + esc(x.id) + '">Ändern</button></div>').join('');
+    /* Reservierungen den Packungen des gleichen Codes der Reihe nach zuordnen (Reservierung gilt je Code, nicht je Packung) */
+    const rq = {}; gres.forEach(x => { (rq[x.ean] = rq[x.ean] || []); for (let n = 0; n < x.anzahl; n++) rq[x.ean].push(x); });
+    const pos = {}; const resOf = o => { const k = o.ean, n = pos[k] = (pos[k] || 0); pos[k]++; return (rq[k] || [])[n] || null; };
     let d = '';
-    if (open) try { d = '<div class="d">' + rrows + g.items.map(o => '<div><span>' + fmtKg(o.gewichtG) + ' · ' + esc(o.lagerort) + '<br><small class="mut">' + esc(o.datum + ' ' + o.uhrzeit + ' · ' + o.nutzer + (o.herkunft ? ' · ' + o.herkunft : '')) + '</small></span><em class="pr">' + fmtEur(o.gewichtG / 1000 * g.a.preis) + '</em>' +
-      '<button class="btn sec sm fit" data-act="resNew" data-ean="' + esc(o.ean) + '" aria-label="Reservieren" title="Reservieren"><i class="ti ti-bookmark" aria-hidden="true"></i></button><button class="btn sec sm fit" data-act="out" data-id="' + esc(o.id) + '">Ausbuchen</button><button class="btn sec sm fit" data-act="del" data-id="' + esc(o.id) + '">Löschen</button></div>').join('') + '</div>';
+    if (open) try { d = '<div class="d">' + g.items.map(o => { const rv = resOf(o); return '<div' + (rv ? ' class="resv"' : '') + '><span>' + fmtKg(o.gewichtG) + ' · ' + esc(o.lagerort) + (rv ? '<br><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> Reserviert für ' + esc(rv.kunde) + '</span>' : '') + '<br><small class="mut">' + esc(o.datum + ' ' + o.uhrzeit + ' · ' + o.nutzer + (o.herkunft ? ' · ' + o.herkunft : '')) + '</small></span><em class="pr">' + fmtEur(o.gewichtG / 1000 * g.a.preis) + '</em>' +
+      (rv ? '<button class="btn sm fit resOn" data-act="resOff" data-rid="' + esc(rv.id) + '" aria-label="Reservierung aufheben" title="Reservierung aufheben"><i class="ti ti-bookmark" aria-hidden="true"></i></button>' : '<button class="btn sec sm fit" data-act="resNew" data-ean="' + esc(o.ean) + '" aria-label="Reservieren" title="Reservieren"><i class="ti ti-bookmark" aria-hidden="true"></i></button>') + '<button class="btn sec sm fit" data-act="out" data-id="' + esc(o.id) + '"' + (rv ? ' data-rk="' + esc(rv.kunde) + '"' : '') + '>Ausbuchen</button><button class="btn sec sm fit" data-act="del" data-id="' + esc(o.id) + '">Löschen</button></div>'; }).join('') + '</div>';
     } catch (err) { console.error(err); d = '<div class="d"><p class="mut" style="color:var(--err)">Details nicht darstellbar: ' + esc(err && err.message) + ' (Artikel ' + esc(code) + ')</p></div>'; }
     return '<div class="grp"><div class="h" data-act="toggle" data-code="' + code + '"><span class="n">' + wi(g.a.wildart) + esc(g.a.bezeichnung) + '<br>' + chips + rchip + '</span><span class="v">' + g.items.length + ' Stk<br>' + fmtKg(g.g) + '<br>' + fmtEur(g.wert) + '</span><button type="button" class="btn sec tg" data-act="toggle" data-code="' + code + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Details schließen' : 'Details öffnen') + '"><i class="ti ti-chevron-' + (open ? 'up' : 'down') + '" aria-hidden="true"></i></button></div>' + d + '</div>';
   }).join('');
@@ -1924,9 +1928,20 @@ function renderBestand() {
   }
   $('#bestandList').innerHTML = (list || '<p class="mut">Kein Bestand für diese Auswahl.</p>') + out;
 }
-async function bestandAction(op, id) {
+async function resOff(rid) {
+  const x = (S.res || []).find(q => q.id === rid); if (!x) { loadBestand(); return; }
+  const mehr = x.anzahl > 1;
+  if (!confirm('Reservierung für ' + x.kunde + ' aufheben?' + (mehr ? '\n(1 von ' + x.anzahl + ' reservierten Packungen)' : ''))) return;
   try {
-    if (op === 'out') { const k = await askKundeWahl(); if (!k) return; const code = (S.bestand.filter(x => x.id === id)[0] || {}).artikelcode, g = (S.bestand.filter(x => x.id === id)[0] || {}).gewichtG || 0;
+    if (mehr) await api('reservierungSave', { id: x.id, ean: x.ean, kunde: x.kunde, anzahl: x.anzahl - 1 });
+    else await api('reservierungDelete', { id: x.id });
+    toast('Reservierung aufgehoben'); loadBestand();
+  } catch (er) { toast(er.message); }
+}
+async function bestandAction(op, id, rk) {
+  try {
+    if (op === 'out') { const k = await askKundeWahl(); if (!k) return;
+      if (rk && k !== rk && !confirm('Diese Packung ist für ' + rk + ' reserviert.\nTrotzdem an ' + k + ' ausbuchen?')) return; const code = (S.bestand.filter(x => x.id === id)[0] || {}).artikelcode, g = (S.bestand.filter(x => x.id === id)[0] || {}).gewichtG || 0;
       let r = await api('ausbuchen', { items: [{ id, ts: Date.now() }], kunde: k });
       if (r.results[0] && r.results[0].reserviert) {
         if (!confirm(r.results[0].error + ' Trotzdem ausbuchen?')) return;
@@ -2402,7 +2417,8 @@ document.addEventListener('click', e => {
       const c = t.dataset.code; S.open[c] = !S.open[c];
       try { renderBestand(); } catch (err) { console.error(err); S.open[c] = false; toast('Details nicht darstellbar: ' + (err && err.message) + ' (Artikel ' + c + ')'); try { renderBestand(); } catch (e2) { console.error(e2); } }
     }
-    else if (a === 'out' || a === 'del' || a === 'back') bestandAction(a, t.dataset.id);
+    else if (a === 'out' || a === 'del' || a === 'back') bestandAction(a, t.dataset.id, t.dataset.rk);
+    else if (a === 'resOff') resOff(t.dataset.rid);
     else if (a === 'artNew') askArtikel('', false);
     else if (a === 'artEdit') askArtikel(t.dataset.code, false);
     else if (a === 'lagerNew') askLager('');
