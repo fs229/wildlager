@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Waidsicht">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.52.0/dist/tabler-icons.min.css">
 <style>
-:root{--g:#1f3d2b;--g2:#2f5d41;--bg:#f2f4f0;--card:#fff;--line:#d9ded6;--txt:#1b231d;--mut:#667066;--ok:#1e8a46;--err:#c0392b;--warn:#b7791f;--inp:#fff;--btn2:#e4e9e1;--sumbg:#eef3ec;--okbg:#e9f7ee;--errbg:#fdecea;--acc:#2f5d41;--c-ein:#2a78d6;--c-aus:#eb6834;color-scheme:light}
-:root[data-theme=dark]{--g:#14281b;--bg:#0f1511;--card:#1a221c;--line:#2e3a31;--txt:#e5ece6;--mut:#9aa89e;--ok:#4cc17b;--err:#ef7566;--warn:#e0a947;--inp:#232d25;--btn2:#2b372e;--sumbg:#232d25;--okbg:#15301f;--errbg:#3a1c18;--acc:#8ccfa3;--c-ein:#3987e5;--c-aus:#d95926;color-scheme:dark}
+:root{--g:#1f3d2b;--g2:#2f5d41;--bg:#f2f4f0;--card:#fff;--line:#d9ded6;--txt:#1b231d;--mut:#667066;--ok:#1e8a46;--err:#c0392b;--warn:#b7791f;--inp:#fff;--btn2:#e4e9e1;--sumbg:#eef3ec;--okbg:#e9f7ee;--errbg:#fdecea;--acc:#2f5d41;--c-ein:#2a78d6;--c-aus:#eb6834;--rbg:#fdf0d5;--rtx:#7a5200;color-scheme:light}
+:root[data-theme=dark]{--g:#14281b;--bg:#0f1511;--card:#1a221c;--line:#2e3a31;--txt:#e5ece6;--mut:#9aa89e;--ok:#4cc17b;--err:#ef7566;--warn:#e0a947;--inp:#232d25;--btn2:#2b372e;--sumbg:#232d25;--okbg:#15301f;--errbg:#3a1c18;--acc:#8ccfa3;--c-ein:#3987e5;--c-aus:#d95926;--rbg:#3a2f14;--rtx:#f0c35c;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{background:var(--g);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
@@ -76,9 +76,9 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-right:8px}
 .chip{display:inline-block;background:var(--btn2);border-radius:20px;padding:2px 9px;font-size:12px;margin:2px 3px 0 0}
 .lst .it{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .it .n small{display:block;color:var(--mut)}
-.lst .it.resv{background:var(--bg-warning,#fdf0d5);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}.lst .it .rtag{color:var(--text-warning,#7a5200);font-weight:600}
-.grp .d div.resv{background:var(--bg-warning,#fdf0d5);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}
-.grp .d .rtag{color:var(--text-warning,#7a5200);font-weight:600}
+.lst .it.resv{background:var(--rbg);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}.lst .it .rtag{color:var(--rtx);font-weight:600}
+.grp .d div.resv{background:var(--rbg);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}
+.grp .d .rtag{color:var(--rtx);font-weight:600}
 .btn.resOn{background:#c98a00;border-color:#c98a00;color:#fff}
 .grp .d .pr{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lst .it .n{flex:1}.lst .it small{color:var(--mut);display:block}
@@ -1908,7 +1908,7 @@ function renderBestand() {
     const g = groups[code], open = !!S.open[code];
     const chips = Object.keys(g.lag).map(l => '<span class="chip">' + esc(l) + ': ' + g.lag[l] + '</span>').join('');
     const gres = S.res.filter(x => x.artikelcode === code), rtot = gres.reduce((a, x) => a + x.anzahl, 0);
-    const rchip = rtot ? '<span class="chip" style="background:var(--bg-warning,#fdf0d5);color:var(--text-warning,#7a5200)"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert: ' + rtot + '</span>' : '';
+    const rchip = rtot ? '<span class="chip" style="background:var(--rbg);color:var(--rtx)"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert: ' + rtot + '</span>' : '';
     const lager = e => S.bestand.filter(o => o.ean === e).length;
     /* Reservierungen den Packungen des gleichen Codes der Reihe nach zuordnen (Reservierung gilt je Code, nicht je Packung) */
     const rq = {}; gres.forEach(x => { (rq[x.ean] = rq[x.ean] || []); for (let n = 0; n < x.anzahl; n++) rq[x.ean].push(x); });
