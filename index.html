@@ -76,6 +76,7 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-right:8px}
 .chip{display:inline-block;background:var(--btn2);border-radius:20px;padding:2px 9px;font-size:12px;margin:2px 3px 0 0}
 .lst .it{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .it .n small{display:block;color:var(--mut)}
+.lst .it.resv{background:var(--bg-warning,#fdf0d5);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}.lst .it .rtag{color:var(--text-warning,#7a5200);font-weight:600}
 .grp .d div.resv{background:var(--bg-warning,#fdf0d5);border-left:3px solid #c98a00;padding-left:6px;border-radius:6px}
 .grp .d .rtag{color:var(--text-warning,#7a5200);font-weight:600}
 .btn.resOn{background:#c98a00;border-color:#c98a00;color:#fff}
@@ -1913,7 +1914,7 @@ function renderBestand() {
     const rq = {}; gres.forEach(x => { (rq[x.ean] = rq[x.ean] || []); for (let n = 0; n < x.anzahl; n++) rq[x.ean].push(x); });
     const pos = {}; const resOf = o => { const k = o.ean, n = pos[k] = (pos[k] || 0); pos[k]++; return (rq[k] || [])[n] || null; };
     let d = '';
-    if (open) try { d = '<div class="d">' + g.items.map(o => { const rv = resOf(o); return '<div' + (rv ? ' class="resv"' : '') + '><span>' + fmtKg(o.gewichtG) + ' · ' + esc(o.lagerort) + (rv ? '<br><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> Reserviert für ' + esc(rv.kunde) + '</span>' : '') + '<br><small class="mut">' + esc(o.datum + ' ' + o.uhrzeit + ' · ' + o.nutzer + (o.herkunft ? ' · ' + o.herkunft : '')) + '</small></span><em class="pr">' + fmtEur(o.gewichtG / 1000 * g.a.preis) + '</em>' +
+    if (open) try { d = '<div class="d">' + g.items.map(o => ({ o, rv: resOf(o) })).sort((x, y) => (y.rv ? 1 : 0) - (x.rv ? 1 : 0)).map(({ o, rv }) => { return '<div' + (rv ? ' class="resv"' : '') + '><span>' + fmtKg(o.gewichtG) + ' · ' + esc(o.lagerort) + (rv ? '<br><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> Reserviert für ' + esc(rv.kunde) + '</span>' : '') + '<br><small class="mut">' + esc(o.datum + ' ' + o.uhrzeit + ' · ' + o.nutzer + (o.herkunft ? ' · ' + o.herkunft : '')) + '</small></span><em class="pr">' + fmtEur(o.gewichtG / 1000 * g.a.preis) + '</em>' +
       (rv ? '<button class="btn sm fit resOn" data-act="resOff" data-rid="' + esc(rv.id) + '" aria-label="Reservierung aufheben" title="Reservierung aufheben"><i class="ti ti-bookmark" aria-hidden="true"></i></button>' : '<button class="btn sec sm fit" data-act="resNew" data-ean="' + esc(o.ean) + '" aria-label="Reservieren" title="Reservieren"><i class="ti ti-bookmark" aria-hidden="true"></i></button>') + '<button class="btn sec sm fit" data-act="out" data-id="' + esc(o.id) + '"' + (rv ? ' data-rk="' + esc(rv.kunde) + '"' : '') + '>Ausbuchen</button><button class="btn sec sm fit" data-act="del" data-id="' + esc(o.id) + '">Löschen</button></div>'; }).join('') + '</div>';
     } catch (err) { console.error(err); d = '<div class="d"><p class="mut" style="color:var(--err)">Details nicht darstellbar: ' + esc(err && err.message) + ' (Artikel ' + esc(code) + ')</p></div>'; }
     return '<div class="grp"><div class="h" data-act="toggle" data-code="' + code + '"><span class="n">' + wi(g.a.wildart) + esc(g.a.bezeichnung) + '<br>' + chips + rchip + '</span><span class="v">' + g.items.length + ' Stk<br>' + fmtKg(g.g) + '<br>' + fmtEur(g.wert) + '</span><button type="button" class="btn sec tg" data-act="toggle" data-code="' + code + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Details schließen' : 'Details öffnen') + '"><i class="ti ti-chevron-' + (open ? 'up' : 'down') + '" aria-hidden="true"></i></button></div>' + d + '</div>';
@@ -1985,7 +1986,7 @@ async function loadWunsch() {
     const draw = () => { if (a && b) renderWunsch(); };
     await Promise.all([
       apiSWR('wuensche', null, r => { S.wuensche = r.wuensche; a = true; draw(); }),
-      apiSWR('bestand', { history: true }, r => { S.bestand = r.bestand; S.ausgebucht = r.ausgebucht; b = true; draw(); })
+      apiSWR('bestand', { history: true }, r => { S.bestand = r.bestand; S.ausgebucht = r.ausgebucht; S.res = r.reservierungen || []; b = true; draw(); })
     ]);
   } catch (e) { toast(e.message); }
 }
@@ -2018,16 +2019,28 @@ function renderWunsch() {
     }).join('');
   } else if (S.wView === 'kunde') {
     const byK = {};
-    open.forEach(w => { (byK[w.kunde] = byK[w.kunde] || []).push(w); });
+    open.forEach(w => { const o = byK[w.kunde] = byK[w.kunde] || { ws: [], rs: {} }; o.ws.push(w); });
+    (S.res || []).filter(x => kvOk(x.kunde)).forEach(x => { const o = byK[x.kunde] = byK[x.kunde] || { ws: [], rs: {} }; const r = o.rs[x.artikelcode] = o.rs[x.artikelcode] || { n: 0, g: 0 }; r.n += x.anzahl; r.g += x.anzahl * x.gewichtG; });
     const ks = Object.keys(byK).sort((a, b) => a.localeCompare(b, 'de'));
     h = ks.map(k => {
-      const L = byK[k].sort((a, b) => aName(a.artikelcode).localeCompare(aName(b.artikelcode), 'de'));
+      const o = byK[k], L = o.ws.sort((a, b) => aName(a.artikelcode).localeCompare(aName(b.artikelcode), 'de'));
+      const wc = {}; L.forEach(w => { wc[w.artikelcode] = 1; });
+      const rtot = Object.keys(o.rs).reduce((s, c) => s + o.rs[c].n, 0);
+      const rows = L.map(w => {
+        const r = o.rs[w.artikelcode] || { n: 0, g: 0 }, rk = r3(r.g / 1000);
+        const have = w.einheit === 'Stk' ? r.n : rk, rest = Math.max(0, r3(w.menge - have));
+        const st = !r.n ? '' : rest <= 0 ? ' · <span class="deckt">reserviert ✓</span>' : ' · <span class="fehl">reserviert ' + (w.einheit === 'Stk' ? r.n + ' Stk' : fmtK(rk)) + ', offen ' + (w.einheit === 'Stk' ? rest + ' Stk' : fmtK(rest)) + '</span>';
+        const lg = w.einheit === 'Stk' ? 'Lager ' + lagerPk(w.artikelcode) + ' Pk' : 'Lager ' + fmtK(lagerKg(w.artikelcode));
+        return '<div class="it' + (r.n && rest <= 0 ? ' resv' : '') + '"><div class="n">' + esc(aName(w.artikelcode)) + ' · <b>' + fmtW(w) + '</b><small>' + w.datum + ' · ' + lg + st + '</small></div>' +
+          '<button class="btn sec sm fit" data-act="wDone" data-id="' + esc(w.id) + '" aria-label="Erfüllt">✓</button><button class="btn sec sm fit" data-act="wEdit" data-id="' + esc(w.id) + '">Bearbeiten</button></div>';
+      }).join('');
+      const extra = Object.keys(o.rs).filter(c => !wc[c]).sort((a, b) => aName(a).localeCompare(aName(b), 'de')).map(c => {
+        const r = o.rs[c];
+        return '<div class="it resv"><div class="n">' + esc(aName(c)) + ' · <b>' + r.n + ' Pk · ' + fmtK(r3(r.g / 1000)) + '</b><small><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert, ohne Wunsch</span></small></div></div>';
+      }).join('');
       return '<div class="card"><div class="h" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(k) + '</h2><button class="btn sec sm fit" data-act="wCopy" data-kunde="' + esc(k) + '">Text kopieren</button></div>' +
-        '<div class="lst">' + L.map(w => {
-          const lg = w.einheit === 'Stk' ? 'Lager ' + lagerPk(w.artikelcode) + ' Pk' : 'Lager ' + fmtK(lagerKg(w.artikelcode));
-          return '<div class="it"><div class="n">' + esc(aName(w.artikelcode)) + ' · <b>' + fmtW(w) + '</b><small>' + w.datum + ' · ' + lg + '</small></div>' +
-            '<button class="btn sec sm fit" data-act="wDone" data-id="' + esc(w.id) + '" aria-label="Erfüllt">✓</button><button class="btn sec sm fit" data-act="wEdit" data-id="' + esc(w.id) + '">Bearbeiten</button></div>';
-        }).join('') + '</div></div>';
+        '<p class="mut" style="margin:4px 0 6px">' + L.length + ' Wunsch' + (L.length === 1 ? '' : 'e') + (rtot ? ' · ' + rtot + ' Pk reserviert' : '') + '</p>' +
+        '<div class="lst">' + rows + extra + '</div></div>';
     }).join('') || '<p class="mut">Keine offenen Wünsche.</p>';
   } else {
     const done = (S.wuensche || []).filter(w => w.status !== 'offen' && kvOk(w.kunde)).slice().reverse().slice(0, 100);
@@ -2105,7 +2118,10 @@ function copyText(t) {
 }
 async function wunschCopy(kunde) {
   const L = wOffen().filter(w => w.kunde === kunde);
-  const t = 'Wunschliste ' + kunde + ':\n' + L.map(w => '• ' + aName(w.artikelcode) + ' ' + fmtW(w)).join('\n');
+  const R = {}; (S.res || []).filter(x => x.kunde === kunde).forEach(x => { const r = R[x.artikelcode] = R[x.artikelcode] || { n: 0, g: 0 }; r.n += x.anzahl; r.g += x.anzahl * x.gewichtG; });
+  const wc = {}; L.forEach(w => { wc[w.artikelcode] = 1; });
+  const rl = r => ' (reserviert ' + r.n + ' Pk, ' + fmtK(r3(r.g / 1000)) + ')';
+  const t = 'Liste ' + kunde + ':\n' + L.map(w => '• ' + aName(w.artikelcode) + ' ' + fmtW(w) + (R[w.artikelcode] ? rl(R[w.artikelcode]) : '')).concat(Object.keys(R).filter(c => !wc[c]).map(c => '• ' + aName(c) + rl(R[c]).replace(/^ \(reserviert /, ' reserviert ').replace(/\)$/, ''))).join('\n');
   toast((await copyText(t)) ? 'Text kopiert' : 'Kopieren nicht möglich');
 }
 // Offene Wünsche eines Kunden, die zu den ausgebuchten Artikeln passen; items: {code, g, n} (n = Packungen, Standard 1)
