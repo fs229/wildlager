@@ -408,6 +408,16 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
     <div id="wList"></div>
   </section>
 
+  <!-- Reservierungen -->
+  <section id="v-res" class="hide">
+    <div class="card">
+      <div style="display:flex;gap:8px"><button class="btn sec" data-act="resReload" style="flex:1"><i class="ti ti-refresh" aria-hidden="true"></i> Neu laden</button></div>
+      <select class="kvSel" aria-label="Kunden von" style="margin-top:10px"></select>
+      <div class="sum" id="resSum" style="margin-top:10px"></div>
+    </div>
+    <div id="resList"></div>
+  </section>
+
   <!-- Stammdaten -->
   <section id="v-stamm" class="hide">
     <div class="seg" id="svSeg" style="margin-bottom:10px"><button data-sv="daten" class="on">Stammdaten</button><button data-sv="stat">Statistik</button></div>
@@ -567,7 +577,7 @@ function toast(msg, act) {
 async function rechUndo(nrs) {
   try { for (const nr of nrs) await api('rechnungStorno', { nr: nr }); toast('Rechnung rückgängig, Packungen wieder unter „Noch nicht abgerechnet“'); if (!$('#v-rech').classList.contains('hide')) loadRech(); } catch (e) { toast(e.message); }
 }
-function show(id) { ['login', 'scan', 'bestand', 'strecke', 'rech', 'wunsch', 'stamm'].forEach(v => $('#v-' + v).classList.toggle('hide', v !== id)); }
+function show(id) { ['login', 'scan', 'bestand', 'strecke', 'rech', 'wunsch', 'res', 'stamm'].forEach(v => $('#v-' + v).classList.toggle('hide', v !== id)); }
 function openModal(html) { $('#modalBody').innerHTML = html; $('#modal').classList.remove('hide'); }
 function closeModal() { $('#modal').classList.add('hide'); $('#modalBody').innerHTML = ''; }
 let actx;
@@ -1611,8 +1621,8 @@ function setSv(v) {
   if (v === 'stat') loadStat(); else tipHide();
 }
 document.querySelectorAll('#svSeg button').forEach(b => { b.onclick = () => setSv(b.dataset.sv); });
-const TAB_GRP = { wunsch: 'verkauf', rech: 'verkauf' };
-const GRP_TABS = { verkauf: [['rech', 'Rechnungen'], ['wunsch', 'Wünsche']] };
+const TAB_GRP = { wunsch: 'verkauf', rech: 'verkauf', res: 'verkauf' };
+const GRP_TABS = { verkauf: [['rech', 'Rechnungen'], ['res', 'Reservierungen'], ['wunsch', 'Wünsche']] };
 function setTab(t) {
   S.tab = t;
   if (t !== 'scan') stopScan();
@@ -1626,6 +1636,7 @@ function setTab(t) {
   if (t === 'strecke') { if (S.rv === 'karte') setRv('karte'); else if (S.rv === 'aufg') loadAufgaben(); else if (S.rv === 'plan') loadPlan(); else if (S.rv === 'wind') showWind(); else if (S.rv === 'bel') loadBel(); else loadStrecke(); }
   if (t === 'rech') loadRech();
   if (t === 'wunsch') loadWunsch();
+  if (t === 'res') loadRes();
   if (t === 'stamm') { setSv(S.sv || 'daten'); renderStamm(); }
 }
 function renderLager() {
@@ -1649,7 +1660,7 @@ function kvSync() {
 document.addEventListener('change', e => {
   if (!e.target.classList || !e.target.classList.contains('kvSel')) return;
   S.kv = e.target.value; try { localStorage.setItem('waidr_kv', S.kv); } catch (x) { }
-  renderKunden(); renderStamm(); renderWunsch(); renderRech();
+  renderKunden(); renderStamm(); renderWunsch(); renderRech(); renderRes();
 });
 function renderKunden() {
   kvSync();
@@ -1929,6 +1940,29 @@ function renderBestand() {
   }
   $('#bestandList').innerHTML = (list || '<p class="mut">Kein Bestand für diese Auswahl.</p>') + out;
 }
+async function loadRes() {
+  try { await apiSWR('bestand', { history: false }, r => { S.bestand = r.bestand; S.res = r.reservierungen || []; renderRes(); }); } catch (e) { toast(e.message); }
+}
+function renderRes() {
+  const el = $('#resList'); if (!el) return;
+  const R = (S.res || []).filter(x => kvOk(x.kunde)), byK = {};
+  R.forEach(x => { (byK[x.kunde] = byK[x.kunde] || []).push(x); });
+  const pk = R.reduce((s, x) => s + x.anzahl, 0), kg = r3(R.reduce((s, x) => s + x.anzahl * x.gewichtG, 0) / 1000);
+  $('#resSum').innerHTML = '<div><b>' + Object.keys(byK).length + '</b><span>Kunden</span></div><div><b>' + pk + '</b><span>Packungen</span></div><div class="tot"><b>' + fmtK(kg) + '</b><span>reserviert</span></div>';
+  el.innerHTML = Object.keys(byK).sort((a, b) => a.localeCompare(b, 'de')).map(k => {
+    const L = byK[k].sort((a, b) => aName(a.artikelcode).localeCompare(aName(b.artikelcode), 'de') || a.gewichtG - b.gewichtG);
+    const n = L.reduce((s, x) => s + x.anzahl, 0), g = r3(L.reduce((s, x) => s + x.anzahl * x.gewichtG, 0) / 1000);
+    return '<div class="card"><div class="h" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(k) + '</h2><button class="btn sec sm fit" data-act="resCopy" data-kunde="' + esc(k) + '">Text kopieren</button></div>' +
+      '<p class="mut" style="margin:4px 0 6px">' + n + ' Pk · ' + fmtK(g) + '</p><div class="lst">' + L.map(x =>
+        '<div class="it"><div class="n">' + esc(aName(x.artikelcode)) + ' · <b>' + x.anzahl + ' × ' + fmtKg(x.gewichtG) + '</b><small>' + esc(x.datum || '') + (x.nutzer ? ' · ' + esc(x.nutzer) : '') + '</small></div>' +
+        '<button class="btn sec sm fit" data-act="resEdit" data-id="' + esc(x.id) + '">Bearbeiten</button></div>').join('') + '</div></div>';
+  }).join('') || '<p class="mut">Keine Reservierungen.</p>';
+}
+async function resCopy(kunde) {
+  const L = (S.res || []).filter(x => x.kunde === kunde);
+  const t = 'Reservierungen ' + kunde + ':\n' + L.map(x => '• ' + aName(x.artikelcode) + ' ' + x.anzahl + ' × ' + fmtKg(x.gewichtG)).join('\n');
+  toast((await copyText(t)) ? 'Text kopiert' : 'Kopieren nicht möglich');
+}
 async function resOff(rid) {
   const x = (S.res || []).find(q => q.id === rid); if (!x) { loadBestand(); return; }
   const mehr = x.anzahl > 1;
@@ -1936,7 +1970,7 @@ async function resOff(rid) {
   try {
     if (mehr) await api('reservierungSave', { id: x.id, ean: x.ean, kunde: x.kunde, anzahl: x.anzahl - 1 });
     else await api('reservierungDelete', { id: x.id });
-    toast('Reservierung aufgehoben'); loadBestand();
+    toast('Reservierung aufgehoben'); S.tab === 'res' ? loadRes() : loadBestand();
   } catch (er) { toast(er.message); }
 }
 async function bestandAction(op, id, rk) {
@@ -2019,28 +2053,16 @@ function renderWunsch() {
     }).join('');
   } else if (S.wView === 'kunde') {
     const byK = {};
-    open.forEach(w => { const o = byK[w.kunde] = byK[w.kunde] || { ws: [], rs: {} }; o.ws.push(w); });
-    (S.res || []).filter(x => kvOk(x.kunde)).forEach(x => { const o = byK[x.kunde] = byK[x.kunde] || { ws: [], rs: {} }; const r = o.rs[x.artikelcode] = o.rs[x.artikelcode] || { n: 0, g: 0 }; r.n += x.anzahl; r.g += x.anzahl * x.gewichtG; });
+    open.forEach(w => { (byK[w.kunde] = byK[w.kunde] || []).push(w); });
     const ks = Object.keys(byK).sort((a, b) => a.localeCompare(b, 'de'));
     h = ks.map(k => {
-      const o = byK[k], L = o.ws.sort((a, b) => aName(a.artikelcode).localeCompare(aName(b.artikelcode), 'de'));
-      const wc = {}; L.forEach(w => { wc[w.artikelcode] = 1; });
-      const rtot = Object.keys(o.rs).reduce((s, c) => s + o.rs[c].n, 0);
-      const rows = L.map(w => {
-        const r = o.rs[w.artikelcode] || { n: 0, g: 0 }, rk = r3(r.g / 1000);
-        const have = w.einheit === 'Stk' ? r.n : rk, rest = Math.max(0, r3(w.menge - have));
-        const st = !r.n ? '' : rest <= 0 ? ' · <span class="deckt">reserviert ✓</span>' : ' · <span class="fehl">reserviert ' + (w.einheit === 'Stk' ? r.n + ' Stk' : fmtK(rk)) + ', offen ' + (w.einheit === 'Stk' ? rest + ' Stk' : fmtK(rest)) + '</span>';
-        const lg = w.einheit === 'Stk' ? 'Lager ' + lagerPk(w.artikelcode) + ' Pk' : 'Lager ' + fmtK(lagerKg(w.artikelcode));
-        return '<div class="it' + (r.n && rest <= 0 ? ' resv' : '') + '"><div class="n">' + esc(aName(w.artikelcode)) + ' · <b>' + fmtW(w) + '</b><small>' + w.datum + ' · ' + lg + st + '</small></div>' +
-          '<button class="btn sec sm fit" data-act="wDone" data-id="' + esc(w.id) + '" aria-label="Erfüllt">✓</button><button class="btn sec sm fit" data-act="wEdit" data-id="' + esc(w.id) + '">Bearbeiten</button></div>';
-      }).join('');
-      const extra = Object.keys(o.rs).filter(c => !wc[c]).sort((a, b) => aName(a).localeCompare(aName(b), 'de')).map(c => {
-        const r = o.rs[c];
-        return '<div class="it resv"><div class="n">' + esc(aName(c)) + ' · <b>' + r.n + ' Pk · ' + fmtK(r3(r.g / 1000)) + '</b><small><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert, ohne Wunsch</span></small></div></div>';
-      }).join('');
+      const L = byK[k].sort((a, b) => aName(a.artikelcode).localeCompare(aName(b.artikelcode), 'de'));
       return '<div class="card"><div class="h" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(k) + '</h2><button class="btn sec sm fit" data-act="wCopy" data-kunde="' + esc(k) + '">Text kopieren</button></div>' +
-        '<p class="mut" style="margin:4px 0 6px">' + L.length + (L.length === 1 ? ' Wunsch' : ' Wünsche') + (rtot ? ' · ' + rtot + ' Pk reserviert' : '') + '</p>' +
-        '<div class="lst">' + rows + extra + '</div></div>';
+        '<div class="lst">' + L.map(w => {
+          const lg = w.einheit === 'Stk' ? 'Lager ' + lagerPk(w.artikelcode) + ' Pk' : 'Lager ' + fmtK(lagerKg(w.artikelcode));
+          return '<div class="it"><div class="n">' + esc(aName(w.artikelcode)) + ' · <b>' + fmtW(w) + '</b><small>' + w.datum + ' · ' + lg + '</small></div>' +
+            '<button class="btn sec sm fit" data-act="wDone" data-id="' + esc(w.id) + '" aria-label="Erfüllt">✓</button><button class="btn sec sm fit" data-act="wEdit" data-id="' + esc(w.id) + '">Bearbeiten</button></div>';
+        }).join('') + '</div></div>';
     }).join('') || '<p class="mut">Keine offenen Wünsche.</p>';
   } else {
     const done = (S.wuensche || []).filter(w => w.status !== 'offen' && kvOk(w.kunde)).slice().reverse().slice(0, 100);
@@ -2118,10 +2140,7 @@ function copyText(t) {
 }
 async function wunschCopy(kunde) {
   const L = wOffen().filter(w => w.kunde === kunde);
-  const R = {}; (S.res || []).filter(x => x.kunde === kunde).forEach(x => { const r = R[x.artikelcode] = R[x.artikelcode] || { n: 0, g: 0 }; r.n += x.anzahl; r.g += x.anzahl * x.gewichtG; });
-  const wc = {}; L.forEach(w => { wc[w.artikelcode] = 1; });
-  const rl = r => ' (reserviert ' + r.n + ' Pk, ' + fmtK(r3(r.g / 1000)) + ')';
-  const t = 'Liste ' + kunde + ':\n' + L.map(w => '• ' + aName(w.artikelcode) + ' ' + fmtW(w) + (R[w.artikelcode] ? rl(R[w.artikelcode]) : '')).concat(Object.keys(R).filter(c => !wc[c]).map(c => '• ' + aName(c) + rl(R[c]).replace(/^ \(reserviert /, ' reserviert ').replace(/\)$/, ''))).join('\n');
+  const t = 'Wunschliste ' + kunde + ':\n' + L.map(w => '• ' + aName(w.artikelcode) + ' ' + fmtW(w)).join('\n');
   toast((await copyText(t)) ? 'Text kopiert' : 'Kopieren nicht möglich');
 }
 // Offene Wünsche eines Kunden, die zu den ausgebuchten Artikeln passen; items: {code, g, n} (n = Packungen, Standard 1)
@@ -2256,13 +2275,13 @@ function askReservierung(ean, id) {
   $('#rsKdOk').onclick = rsKdAnlegen;
   $('#rsKdName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); rsKdAnlegen(); } };
   if (ex) $('#mDel').onclick = async () => {
-    try { await api('reservierungDelete', { id: ex.id }); closeModal(); toast('Reservierung aufgehoben'); loadBestand(); } catch (er) { $('#mErr').textContent = er.message; }
+    try { await api('reservierungDelete', { id: ex.id }); closeModal(); toast('Reservierung aufgehoben'); S.tab === 'res' ? loadRes() : loadBestand(); } catch (er) { $('#mErr').textContent = er.message; }
   };
   $('#mSave').onclick = async () => {
     const k = $('#rsKunde').value, n = parseInt($('#rsAnz').value, 10);
     if (!k) { $('#mErr').textContent = 'Bitte Kunden wählen.'; return; }
     if (!(n >= 1)) { $('#mErr').textContent = 'Bitte eine Anzahl von mindestens 1 angeben.'; return; }
-    try { await api('reservierungSave', { id: ex ? ex.id : '', ean: e, kunde: k, anzahl: n }); closeModal(); toast('Reserviert für ' + k); loadBestand(); } catch (er) { $('#mErr').textContent = er.message; }
+    try { await api('reservierungSave', { id: ex ? ex.id : '', ean: e, kunde: k, anzahl: n }); closeModal(); toast('Reserviert für ' + k); S.tab === 'res' ? loadRes() : loadBestand(); } catch (er) { $('#mErr').textContent = er.message; }
   };
 }
 function askKundeWahl() {
@@ -2429,6 +2448,9 @@ document.addEventListener('click', e => {
     else if (a === 'force') force(Number(t.dataset.id));
     else if (a === 'resNew') askReservierung(t.dataset.ean, '');
     else if (a === 'resEdit') askReservierung('', t.dataset.id);
+    else if (a === 'resCopy') resCopy(t.dataset.kunde);
+    else if (a === 'resReload') loadRes();
+    else if (a === 'resEdit') askReservierung('', t.dataset.id);
     else if (a === 'toggle') {
       const c = t.dataset.code; S.open[c] = !S.open[c];
       try { renderBestand(); } catch (err) { console.error(err); S.open[c] = false; toast('Details nicht darstellbar: ' + (err && err.message) + ' (Artikel ' + c + ')'); try { renderBestand(); } catch (e2) { console.error(e2); } }
@@ -2580,7 +2602,7 @@ window.addEventListener('offline', netBadge);
 
 /* ----------------------------------------------------------------- Button-Icons (Tabler), ergänzt automatisch nach Beschriftung */
 const BI = {
-  'Bestand': 'list-details', 'Scannen': 'scan', 'Wünsche': 'heart', 'Rechnungen': 'file-invoice', 'Strecke': 'target-arrow', 'Plan': 'clipboard-list',
+  'Bestand': 'list-details', 'Scannen': 'scan', 'Wünsche': 'heart', 'Reservierungen': 'bookmark', 'Rechnungen': 'file-invoice', 'Strecke': 'target-arrow', 'Plan': 'clipboard-list',
   'Wind': 'wind', 'Aufgaben': 'checklist', 'Statistik': 'chart-bar', 'Stammdaten': 'adjustments', 'Kamera starten': 'camera', 'Kamera stoppen': 'camera-off',
   'Einbuchen': 'package-import', 'Ausbuchen': 'package-export', 'Umlagern': 'arrows-exchange', '+1 nochmal': 'repeat',
   'Speichern': 'device-floppy', 'Abbrechen': 'x', 'Schließen': 'x', 'Bearbeiten': 'pencil', 'Soll bearbeiten': 'pencil', 'Ändern': 'pencil', 'Löschen': 'trash',
