@@ -2013,7 +2013,7 @@ function renderWunsch() {
           const d = open ? '<div class="d">' + x.ws.map(w => '<div><span>' + esc(w.kunde) + ' · ' + fmtW(w) + '<br><small class="mut">' + esc(w.datum + ' · ' + w.von) + '</small></span><button class="btn sec sm fit" data-act="wEdit" data-id="' + esc(w.id) + '">Bearbeiten</button></div>').join('') + '</div>' : '';
           const fehl = x.unk ? '<span class="fehl">Fehlt ≥ ' + fmtK(x.fehl) + '</span><br><small class="mut">Stk ohne Ø-Gewicht</small>'
             : x.fehl > 0 ? '<span class="fehl">Fehlt ' + (x.approx ? '≈ ' : '') + fmtK(x.fehl) + '</span>' : '<span class="deckt">gedeckt</span>';
-          return '<div class="grp"><div class="h" data-act="wToggle" data-code="' + x.code + '"><span class="n">' + esc(x.a.bezeichnung) + '<br><small class="mut">' + x.ws.length + ' Wunsch' + (x.ws.length === 1 ? '' : 'e') + (x.approx ? ' · Ø ' + fmtK(x.avg) + '/Pk' : '') + '</small></span>' +
+          return '<div class="grp"><div class="h" data-act="wToggle" data-code="' + x.code + '"><span class="n">' + esc(x.a.bezeichnung) + '<br><small class="mut">' + x.ws.length + (x.ws.length === 1 ? ' Wunsch' : ' Wünsche') + (x.approx ? ' · Ø ' + fmtK(x.avg) + '/Pk' : '') + '</small></span>' +
             '<span class="v">Wunsch ' + wTxt(x.kg, x.stk) + '<br>Lager ' + fmtK(x.lager) + (x.pk ? ' · ' + x.pk + ' Pk' : '') + '<br>' + fehl + '</span></div>' + d + '</div>';
         }).join('') + '</div>';
     }).join('');
@@ -2039,7 +2039,7 @@ function renderWunsch() {
         return '<div class="it resv"><div class="n">' + esc(aName(c)) + ' · <b>' + r.n + ' Pk · ' + fmtK(r3(r.g / 1000)) + '</b><small><span class="rtag"><i class="ti ti-bookmark" aria-hidden="true"></i> reserviert, ohne Wunsch</span></small></div></div>';
       }).join('');
       return '<div class="card"><div class="h" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(k) + '</h2><button class="btn sec sm fit" data-act="wCopy" data-kunde="' + esc(k) + '">Text kopieren</button></div>' +
-        '<p class="mut" style="margin:4px 0 6px">' + L.length + ' Wunsch' + (L.length === 1 ? '' : 'e') + (rtot ? ' · ' + rtot + ' Pk reserviert' : '') + '</p>' +
+        '<p class="mut" style="margin:4px 0 6px">' + L.length + (L.length === 1 ? ' Wunsch' : ' Wünsche') + (rtot ? ' · ' + rtot + ' Pk reserviert' : '') + '</p>' +
         '<div class="lst">' + rows + extra + '</div></div>';
     }).join('') || '<p class="mut">Keine offenen Wünsche.</p>';
   } else {
