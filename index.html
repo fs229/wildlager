@@ -307,7 +307,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 
   <!-- Strecke -->
   <section id="v-strecke" class="hide">
-    <div class="seg" id="rvSeg"><button data-rv="karte" class="on" aria-label="Karte">Karte</button><button data-rv="wind">Wind</button><button data-rv="strecke">Strecke</button><button data-rv="plan">Plan</button><button data-rv="aufg">Aufgaben</button><button data-rv="bel">Ansitz</button></div>
+    <div class="seg" id="rvSeg"><button data-rv="karte" class="on" aria-label="Karte">Karte</button><button data-rv="wind">Wetter</button><button data-rv="strecke">Strecke</button><button data-rv="plan">Plan</button><button data-rv="aufg">Aufgaben</button><button data-rv="bel">Ansitz</button></div>
     <div id="rvStrecke" class="hide">
     <div class="card">
       <button class="btn big" data-act="strNew">+ Erlegung erfassen</button>
@@ -330,7 +330,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
     </div>
     <div id="rvWind" class="hide">
       <div class="card">
-        <h2 id="windTitle">Wind</h2>
+        <h2 id="windTitle">Wetter</h2>
         <div id="windBox"></div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec" id="wGps" style="flex:1"></button><button class="btn sec" id="wRel" style="flex:1">Aktualisieren</button></div>
       </div>
@@ -2549,33 +2549,87 @@ function windRose(dir) {
     '<g transform="rotate(' + (dir + 180) + ' 110 110)"><path d="M110 40 L124 112 L110 102 L96 112 Z" fill="var(--acc)"/><rect x="106" y="108" width="8" height="36" rx="3" fill="var(--acc)"/></g>' +
     '<circle cx="110" cy="110" r="5" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/></svg>';
 }
+const WX = c => c === 0 ? ['sun', 'Klar'] : c === 1 ? ['sun', 'Überwiegend klar'] : c === 2 ? ['cloud', 'Wolkig'] : c === 3 ? ['cloud', 'Bedeckt'] : c === 45 || c === 48 ? ['mist', 'Nebel'] : c >= 51 && c <= 57 ? ['cloud-rain', 'Nieselregen'] : c >= 61 && c <= 67 ? ['cloud-rain', 'Regen'] : c >= 71 && c <= 77 ? ['snowflake', 'Schnee'] : c >= 80 && c <= 82 ? ['cloud-rain', 'Regenschauer'] : c === 85 || c === 86 ? ['cloud-snow', 'Schneeschauer'] : c >= 95 ? ['cloud-storm', 'Gewitter'] : ['cloud', '–'];
+const wxI = (c, px) => '<i class="ti ti-' + WX(c)[0] + '" style="font-size:' + (px || 22) + 'px" aria-hidden="true"></i>';
+const MOON_N = ['Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel'];
+const moonName = ph => MOON_N[Math.floor(((ph * 8) + 0.5) % 8)];
+// kompakt nach SunCalc (Mondposition, Phase)
+const rad = Math.PI / 180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, eps = rad * 23.4397;
+const toDays=d=>d/dayMs-0.5+J1970-J2000;
+const rightAscension=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(eps)-Math.tan(b)*Math.sin(eps),Math.cos(l));
+const declination=(l,b)=>Math.asin(Math.sin(b)*Math.cos(eps)+Math.cos(b)*Math.sin(eps)*Math.sin(l));
+const siderealTime=(d,lw)=>rad*(280.16+360.9856235*d)-lw;
+function sunCoords(d){const M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;return{dec:declination(L,0),ra:rightAscension(L,0)};}
+function moonCoords(d){const L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.229350*d),l=L+rad*6.289*Math.sin(M),b=rad*5.128*Math.sin(F),dt=385001-20905*Math.cos(M);return{ra:rightAscension(l,b),dec:declination(l,b),dist:dt};}
+function moonAlt(date,lat,lon){const lw=rad*-lon,phi=rad*lat,d=toDays(date),c=moonCoords(d),H=siderealTime(d,lw)-c.ra;let h=Math.asin(Math.sin(phi)*Math.sin(c.dec)+Math.cos(phi)*Math.cos(c.dec)*Math.cos(H));h=h+rad*0.017/Math.tan(h+rad*10.26/(h/rad+5.10));return h/rad;}
+function moonIllum(date){const d=toDays(date),s=sunCoords(d),m=moonCoords(d),sdist=149598000,phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra)),inc=Math.atan2(sdist*Math.sin(phi),m.dist-sdist*Math.cos(phi)),ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));return{fraction:(1+Math.cos(inc))/2,phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI};}
+// Auf-/Untergang am lokalen Tag (Europe/Berlin über Offset in Minuten)
+function moonTimes(y,mo,dd,lat,lon,offMin){const t0=Date.UTC(y,mo-1,dd)-offMin*60000;let rise=null,set=null,prev=moonAlt(t0,lat,lon)+0.133;for(let m=10;m<=1440;m+=10){const t=t0+m*60000,a=moonAlt(t,lat,lon)+0.133;if(prev<0&&a>=0&&rise==null)rise=t0+(m-10+10*(-prev)/(a-prev))*60000;if(prev>=0&&a<0&&set==null)set=t0+(m-10+10*prev/(prev-a))*60000;prev=a;}return{rise,set};}
+function moonSvg(ph, size) {
+  const r = 12, k = Math.cos(ph * 2 * Math.PI), wax = ph < 0.5;
+  const sx = Math.abs(k) * r, lit = 'var(--txt)';
+  const outer = wax ? 'M12 0 A12 12 0 0 1 12 24' : 'M12 0 A12 12 0 0 0 12 24';
+  const inner = 'A' + sx.toFixed(2) + ' 12 0 0 ' + ((wax ? k < 0 : k > 0) ? 1 : 0) + ' 12 0Z';
+  return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" role="img" aria-label="Mond"><circle cx="12" cy="12" r="12" fill="var(--sumbg)" stroke="var(--line)"/><path d="' + outer + ' ' + inner + '" fill="' + lit + '"/></svg>';
+}
+const tzOff = d => { try { const m = /GMT([+-]\d+)(?::(\d+))?/.exec(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', timeZoneName: 'shortOffset' }).format(d)); return m ? (parseInt(m[1], 10) * 60 + (m[2] ? Math.sign(parseInt(m[1], 10)) * parseInt(m[2], 10) : 0)) : 60; } catch (e) { return 60; } };
+const hm = t => t ? new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(t) : '–';
+const wdTag = (iso, i) => i === 0 ? 'Heute' : i === 1 ? 'Morgen' : ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(iso + 'T12:00:00').getDay()];
+const dfmt = iso => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.';
 async function loadWind(loc) {
   const box = $('#windBox'); if (!box) return;
   box.innerHTML = '<p style="text-align:center">Lade …</p>';
   try {
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat.toFixed(5) + '&longitude=' + loc.lon.toFixed(5) +
-      '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=7&wind_speed_unit=kmh&timezone=Europe%2FBerlin';
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=7' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset&forecast_days=3' +
+      '&wind_speed_unit=kmh&timezone=Europe%2FBerlin';
     const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json(), c = d.current, h = d.hourly;
-    const rows = h.time.slice(1, 7).map((tm, i) => ({ t: tm.slice(11, 13) + ':00', v: h.wind_speed_10m[i + 1], g: h.wind_gusts_10m[i + 1], d: h.wind_direction_10m[i + 1] }));
+    const d = await r.json(), c = d.current, h = d.hourly, dy = d.daily;
+    const rows = h.time.slice(1, 7).map((tm, i) => ({ t: tm.slice(11, 13) + ':00', v: h.wind_speed_10m[i + 1], g: h.wind_gusts_10m[i + 1], d: h.wind_direction_10m[i + 1], T: h.temperature_2m[i + 1], p: h.precipitation_probability[i + 1], mm: h.precipitation[i + 1], wc: h.weather_code[i + 1] }));
     S.windNow = { dir: c.wind_direction_10m, v: c.wind_speed_10m, t: c.time.slice(11, 16), ts: Date.now() };
     renderWindAns();
     if (!$('#windBox')) return;
+    const now = Date.now(), ill = moonIllum(now), n1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+    const days = dy.time.map((iso, i) => {
+      const y = +iso.slice(0, 4), mo = +iso.slice(5, 7), dd = +iso.slice(8, 10), noon = Date.UTC(y, mo - 1, dd, 12);
+      return { i, iso, mt: moonTimes(y, mo, dd, loc.lat, loc.lon, tzOff(new Date(noon))), mi: moonIllum(noon) };
+    });
+    const today = days[0];
+    const fact = (ic, a, b) => '<div style="background:var(--sumbg);border-radius:10px;padding:8px 6px;text-align:center"><i class="ti ti-' + ic + '" aria-hidden="true" style="color:var(--mut)"></i><div><b>' + a + '</b></div><div style="font-size:12px;color:var(--mut)">' + b + '</div></div>';
     $('#windBox').innerHTML =
-      '<div style="text-align:center">' + windRose(c.wind_direction_10m) +
+      '<div style="display:flex;align-items:center;gap:12px"><div style="font-size:46px;line-height:1">' + wxI(c.weather_code, 46) + '</div><div><div style="font-size:30px;font-weight:700;line-height:1.1">' + n1(c.temperature_2m) + ' °C</div><div>' + WX(c.weather_code)[1] + ' · gefühlt ' + n1(c.apparent_temperature) + ' °C</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">' +
+      fact('droplet', n1(c.precipitation) + ' mm', 'Regen jetzt') + fact('cloud', Math.round(c.cloud_cover) + ' %', 'Wolken') + fact('percentage', Math.round(c.relative_humidity_2m) + ' %', 'Feuchte') + fact('gauge', Math.round(c.surface_pressure) + '', 'hPa') + '</div>' +
+      '<div style="text-align:center;margin-top:10px">' + windRose(c.wind_direction_10m) +
       '<div style="font-size:22px;font-weight:700">Wind aus ' + windName(c.wind_direction_10m) + ' (' + Math.round(c.wind_direction_10m) + '°)</div>' +
       '<div>' + Math.round(c.wind_speed_10m) + ' km/h, Böen ' + Math.round(c.wind_gusts_10m) + ' km/h</div>' +
       '<small style="color:var(--mut)">Stand ' + c.time.slice(11, 16) + ' Uhr · Pfeil zeigt die Windrichtung (wohin er weht)</small></div>' +
       '<h4 style="margin:14px 0 6px">Nächste 6 Stunden</h4><div style="display:flex;gap:4px">' +
       rows.map(x => '<div style="flex:1;text-align:center;background:var(--sumbg);border-radius:10px;padding:6px 2px;font-size:12px">' +
-        '<b>' + x.t + '</b><div><svg viewBox="0 0 24 24" width="26" height="26" style="transform:rotate(' + (x.d + 180) + 'deg)"><path d="M12 3 L18 16 L12 13 L6 16 Z" fill="var(--acc)"/></svg></div>' +
+        '<b>' + x.t + '</b><div>' + wxI(x.wc, 20) + '</div><b>' + Math.round(x.T) + '°</b>' +
+        '<div style="color:var(--mut)">' + (x.p != null ? x.p + '%' : '') + '</div><div><svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(' + (x.d + 180) + 'deg)"><path d="M12 3 L18 16 L12 13 L6 16 Z" fill="var(--acc)"/></svg></div>' +
         '<div>' + windName(x.d) + '</div><b>' + Math.round(x.v) + '</b><div style="color:var(--mut)">↑' + Math.round(x.g) + '</div></div>').join('') +
-      '</div><small style="color:var(--mut)">km/h, ↑ = Böen · Quelle: Open-Meteo</small>';
-  } catch (e) { box.innerHTML = '<p style="color:var(--err)">Winddaten nicht verfügbar (' + e.message + ').</p>'; $('#windAns').innerHTML = ''; }
+      '</div><small style="color:var(--mut)">Temperatur, Regenwahrscheinlichkeit, Wind in km/h, ↑ = Böen</small>' +
+      '<h4 style="margin:16px 0 6px">Sonne und Mond heute</h4><div style="display:flex;align-items:center;gap:12px">' + moonSvg(ill.phase, 56) +
+      '<div style="flex:1"><b>' + moonName(ill.phase) + '</b><div style="color:var(--mut)">' + Math.round(ill.fraction * 100) + ' % beleuchtet</div>' +
+      '<div style="font-size:13px;margin-top:2px"><i class="ti ti-moon" aria-hidden="true"></i> auf ca. ' + hm(today.mt.rise) + ' · unter ca. ' + hm(today.mt.set) + '</div>' +
+      '<div style="font-size:13px"><i class="ti ti-sunrise" aria-hidden="true"></i> ' + dy.sunrise[0].slice(11, 16) + ' · <i class="ti ti-sunset" aria-hidden="true"></i> ' + dy.sunset[0].slice(11, 16) + '</div></div></div>' +
+      '<h4 style="margin:16px 0 6px">3-Tage-Vorschau</h4><div class="lst">' +
+      days.map(x => { const i = x.i; return '<div class="it" style="display:block"><div style="display:flex;align-items:center;gap:10px"><div style="width:64px"><b>' + wdTag(x.iso, i) + '</b><div style="font-size:12px;color:var(--mut)">' + dfmt(x.iso) + '</div></div>' +
+        '<div style="width:34px;text-align:center">' + wxI(dy.weather_code[i], 28) + '</div>' +
+        '<div style="flex:1"><b>' + Math.round(dy.temperature_2m_max[i]) + '°</b> / ' + Math.round(dy.temperature_2m_min[i]) + '° <span style="color:var(--mut);font-size:12px">' + WX(dy.weather_code[i])[1] + '</span>' +
+        '<div style="font-size:13px"><i class="ti ti-droplet" aria-hidden="true"></i> ' + n1(dy.precipitation_sum[i]) + ' mm · ' + (dy.precipitation_probability_max[i] != null ? dy.precipitation_probability_max[i] : 0) + ' %</div>' +
+        '<div style="font-size:13px"><i class="ti ti-wind" aria-hidden="true"></i> ' + windName(dy.wind_direction_10m_dominant[i]) + ' ' + Math.round(dy.wind_speed_10m_max[i]) + ' km/h, Böen ' + Math.round(dy.wind_gusts_10m_max[i]) + '</div></div>' +
+        '<div style="text-align:center">' + moonSvg(x.mi.phase, 30) + '<div style="font-size:11px;color:var(--mut)">' + Math.round(x.mi.fraction * 100) + '%</div></div></div>' +
+        '<div style="font-size:12px;color:var(--mut);margin-top:4px"><i class="ti ti-sunrise" aria-hidden="true"></i> ' + dy.sunrise[i].slice(11, 16) + ' · <i class="ti ti-sunset" aria-hidden="true"></i> ' + dy.sunset[i].slice(11, 16) + ' · Mond auf ' + hm(x.mt.rise) + ', unter ' + hm(x.mt.set) + '</div></div>'; }).join('') +
+      '</div><small style="color:var(--mut)">Quelle: Open-Meteo · Mondzeiten berechnet, ± ca. 10 Minuten</small>';
+  } catch (e) { box.innerHTML = '<p style="color:var(--err)">Wetterdaten nicht verfügbar (' + e.message + ').</p>'; $('#windAns').innerHTML = ''; }
 }
 function showWind() {
   const base = CONFIG.WIND, loc = windGps || base;
-  $('#windTitle').textContent = 'Wind · ' + (windGps ? 'Mein Standort' : base.name);
+  $('#windTitle').textContent = 'Wetter · ' + (windGps ? 'Mein Standort' : base.name);
   $('#wGps').textContent = windGps ? 'Revier' : 'Mein Standort';
   $('#windBox').innerHTML = '<p class="mut">Lade …</p>';
   loadWind(loc);
@@ -2603,7 +2657,7 @@ window.addEventListener('offline', netBadge);
 /* ----------------------------------------------------------------- Button-Icons (Tabler), ergänzt automatisch nach Beschriftung */
 const BI = {
   'Bestand': 'list-details', 'Scannen': 'scan', 'Wünsche': 'heart', 'Reservierungen': 'bookmark', 'Rechnungen': 'file-invoice', 'Strecke': 'target-arrow', 'Plan': 'clipboard-list',
-  'Wind': 'wind', 'Aufgaben': 'checklist', 'Statistik': 'chart-bar', 'Stammdaten': 'adjustments', 'Kamera starten': 'camera', 'Kamera stoppen': 'camera-off',
+  'Wetter': 'cloud', 'Aufgaben': 'checklist', 'Statistik': 'chart-bar', 'Stammdaten': 'adjustments', 'Kamera starten': 'camera', 'Kamera stoppen': 'camera-off',
   'Einbuchen': 'package-import', 'Ausbuchen': 'package-export', 'Umlagern': 'arrows-exchange', '+1 nochmal': 'repeat',
   'Speichern': 'device-floppy', 'Abbrechen': 'x', 'Schließen': 'x', 'Bearbeiten': 'pencil', 'Soll bearbeiten': 'pencil', 'Ändern': 'pencil', 'Löschen': 'trash',
   'Aktualisieren': 'refresh', 'Erneut': 'refresh', 'Rückgängig': 'arrow-back-up', 'Zurück ins Lager': 'arrow-back-up', 'Summe zurücksetzen': 'restore', 'Weiter': 'arrow-right',

@@ -1,5 +1,5 @@
 /* Waidsicht Service Worker: App startet auch ohne Netz, Icons und Scanner-Bibliothek werden lokal vorgehalten */
-const V = 'waidsicht-v6';
+const V = 'waidsicht-v7';
 const SHELL = ['./', 'manifest.webmanifest', 'apple-touch-icon.png'];
 const CDN = [
   'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.52.0/dist/tabler-icons.min.css',
