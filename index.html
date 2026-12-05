@@ -1455,7 +1455,7 @@ function kRenderExtra() {
       };
     });
   });
-  if (S.kKirr !== false) (S.kirr || []).filter(k => k.aktiv && k.lat != null && k.lng != null).forEach(k => {
+  if (S.kKirr) (S.kirr || []).filter(k => k.aktiv && k.lat != null && k.lng != null).forEach(k => {
     const m = L.marker([k.lat, k.lng], { icon: L.divIcon({ className: '', html: '<div class="kmk kir"><i class="ti ti-wheat" aria-hidden="true"></i></div>', iconSize: [34, 34], iconAnchor: [17, 17] }), title: k.name, alt: k.name, keyboard: true });
     m.bindPopup(() => '<div class="kPop"><b>' + esc(k.name) + '</b><small>' + esc((k.futter ? k.futter + ' · ' : '') + kirrAge(k)) + '</small>' + (k.bemerkung ? '<small>' + esc(k.bemerkung) + '</small>' : '') +
       '<div class="kpb w"><button type="button" class="btn sm" data-k="fill"><i class="ti ti-check" aria-hidden="true"></i>Befüllt heute</button><button type="button" class="btn sec sm" data-k="edit"><i class="ti ti-edit" aria-hidden="true"></i>Bearbeiten</button></div></div>');
@@ -1470,7 +1470,7 @@ function kRenderExtra() {
     if (kMap.getZoom() >= 15) m.bindTooltip(esc(k.name), { permanent: true, direction: 'right', offset: [14, 0], className: 'kLbl' });
     m.addTo(kKirrG);
   });
-  $('#kKirrB').classList.toggle('on', S.kKirr !== false); $('#kKirrB').setAttribute('aria-pressed', S.kKirr !== false ? 'true' : 'false');
+  $('#kKirrB').classList.toggle('on', !!S.kKirr); $('#kKirrB').setAttribute('aria-pressed', S.kKirr ? 'true' : 'false');
   if (kMode === 'draw' && kPts.length) {
     (kPts.length >= 3 ? L.polygon(kPts, { color: '#d62828', weight: 3, dashArray: '6 6', fillOpacity: .06, interactive: false }) : L.polyline(kPts, { color: '#d62828', weight: 3, dashArray: '6 6', interactive: false })).addTo(kDrawG);
     kPts.forEach((p, i) => L.circleMarker(p, { radius: i === kPts.length - 1 ? 6 : 4, color: '#d62828', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(kDrawG));
@@ -1544,13 +1544,13 @@ function askKirrung(id, draft) {
   $('#mSave').onclick = async () => {
     const v = collect(); if (!v.name) { $('#mErr').textContent = 'Bitte einen Namen angeben.'; return; }
     try {
-      await api('kirrungSave', Object.assign({ id: ex ? ex.id : '' }, v, { lat: v.lat == null ? '' : v.lat, lng: v.lng == null ? '' : v.lng }));
+      await api('kirrungSave', Object.assign({ id: ex ? ex.id : '' }, v, { lat: v.lat == null ? '' : v.lat, lng: v.lng == null ? '' : v.lng })); if (v.lat != null && v.lng != null) S.kKirr = true;
       closeModal(); await loadKirrQuiet(); renderStamm(); if (S.rv === 'karte') renderKarte(); toast('Kirrung gespeichert');
     } catch (e) { $('#mErr').textContent = e.message; }
   };
 }
 document.addEventListener('click', e => {
-  if (e.target.closest && e.target.closest('#kKirrB')) { S.kKirr = S.kKirr === false; renderKarte(); }
+  if (e.target.closest && e.target.closest('#kKirrB')) { S.kKirr = !S.kKirr; renderKarte(); }
 });
 
 /* ---- Aufgaben (Revierarbeit) */
