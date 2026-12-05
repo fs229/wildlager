@@ -186,6 +186,7 @@ select{-webkit-appearance:none;appearance:none;min-height:42px;border-radius:10p
 #kKirrB{flex:0 0 46px!important}#kKirrB:not(.on){opacity:.55}
 .kPop .kpb.w{flex-wrap:wrap}.kPop .kpb.w .btn{flex:1 1 40%}
 .kWind{background:#fff;color:#1b231d;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px}
+.kNord{background:#fff;color:#1b231d;border-radius:8px;padding:3px 9px 3px;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1}.kNord svg{display:block}
 .kWind i{font-size:18px;line-height:1;display:inline-block}
 .kCtl a{display:flex!important;align-items:center;justify-content:center;font-size:19px;color:#1b231d!important;cursor:pointer}
 .kPop{color:#1b231d;font-size:13px;line-height:1.35;min-width:170px}.kPop b{font-size:15px}.kPop small{color:#667066;display:block}
@@ -1371,6 +1372,8 @@ function kInit() {
   new Ctl().addTo(kMap);
   const W = L.Control.extend({ options: { position: 'topright' }, onAdd() { kWindEl = L.DomUtil.create('div', 'kWind'); kWindEl.hidden = true; return kWindEl; } });
   new W().addTo(kMap);
+  const NC = L.Control.extend({ options: { position: 'topright' }, onAdd() { const d = L.DomUtil.create('div', 'kNord'); d.setAttribute('aria-label', 'Norden ist oben'); d.innerHTML = '<svg viewBox="0 0 24 34" width="22" height="31" aria-hidden="true"><path d="M12 1 L21 22 L12 17 L3 22 Z" fill="#c0392b"/><path d="M12 17 L21 22 L12 33 L3 22 Z" fill="#8a948c"/></svg><b>N</b>'; return d; } });
+  new NC().addTo(kMap);
 }
 function kRings() {
   if (kRingG) { kMap.removeLayer(kRingG); kRingG = null; }
@@ -1389,7 +1392,7 @@ function renderKarte() {
   const w = S.windNow;
   if (kWindEl) {
     kWindEl.hidden = !w;
-    if (w) kWindEl.innerHTML = '<i class="ti ti-arrow-up" style="transform:rotate(' + Math.round(w.dir + 180) + 'deg)" aria-hidden="true"></i>' + windName(w.dir) + ' · ' + Math.round(w.v) + ' km/h';
+    if (w) kWindEl.innerHTML = '<i class="ti ti-arrow-up" style="transform:rotate(' + Math.round(w.dir + 180) + 'deg)" aria-hidden="true"></i>aus ' + windName(w.dir) + ' · ' + Math.round(w.v) + ' km/h';
   }
   kPins.clearLayers(); kSecs.clearLayers();
   const all = (S.ansitze || []).filter(a => a.aktiv), on = all.filter(a => S.kTyp[belGrp(a)] || belGrp(a) === 'sonst' && Object.keys(S.kTyp).some(k => S.kTyp[k]));
